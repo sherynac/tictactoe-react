@@ -1,5 +1,7 @@
+import isawSymbolAsset from "../../assets/img/isaw-symbol.png";
+import kwekKwekSymbolAsset from "../../assets/img/kwek-kwek-symbol.png";
 export default function BoardCell({ index, owner, name, locked, highlight, onClick }) {
-  const marks = ["/assets/img/isaw-symbol.png", "/assets/img/kwek-kwek-symbol.png"];
+  const marks = [isawSymbolAsset, kwekKwekSymbolAsset];
   const position = `Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}`;
   return (
     <button type="button"

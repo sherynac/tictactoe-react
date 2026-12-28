@@ -1,3 +1,4 @@
+import backIconAsset from "../../assets/img/back-icon.png";
 import backIcon from "../../assets/img/back-icon.png";
 
 export default function BackButton({ onBack, className = "title-back", label = "Back to menu", text }) {

@@ -1,3 +1,4 @@
+import kwekKwekAsset from "../../../assets/img/kwek-kwek.png";
 import { useState } from "react";
 import RoomHeader from "./RoomHeader";
 import PlayerIdentity from "./PlayerIdentity";
@@ -22,7 +23,7 @@ export default function JoinRoom({ onBack, onSubmit }) {
       <div className="lobby-card">
         <RoomHeader title="Join" onBack={onBack} />
         <form className="lobby-content" onSubmit={submit}>
-          <PlayerIdentity image="/assets/img/kwek-kwek.png">
+          <PlayerIdentity image={kwekKwekAsset}>
             <PlayerNameField value={name} placeholder="Quick Quick" onChange={(event) => setName(event.target.value)} />
             <RoomCodeField value={roomKey} error={error} onChange={(event) => { setRoomKey(event.target.value); setError(""); }} />
           </PlayerIdentity>

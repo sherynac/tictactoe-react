@@ -1,3 +1,4 @@
+import copyIconAsset from "../../../assets/img/copy-icon.png";
 import { useEffect, useRef, useState } from "react";
 
 export default function RoomCodeField({ value, onChange, readOnly = false, error = "" }) {
@@ -28,7 +29,7 @@ export default function RoomCodeField({ value, onChange, readOnly = false, error
           maxLength={6} placeholder="Enter room code" autoComplete="off" spellCheck={false}
           aria-invalid={error ? true : undefined} aria-describedby={error ? "lobby-error" : undefined} />
         {readOnly && <button className="lobby-copy" type="button" aria-label="Copy room code" onClick={copyCode}>
-          <img className="lobby-copy-icon" src="/assets/img/copy-icon.png" alt="" />
+          <img className="lobby-copy-icon" src={copyIconAsset} alt="" />
         </button>}
       </div>
       {error && <p className="lobby-error" id="lobby-error" role="alert">{error}</p>}

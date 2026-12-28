@@ -1,3 +1,4 @@
+import isawAsset from "../../../assets/img/isaw.png";
 import RoomHeader from "./RoomHeader";
 import PlayerIdentity from "./PlayerIdentity";
 import PlayerNameField from "./PlayerNameField";
@@ -9,7 +10,7 @@ export default function WaitRoom({ room, onBack }) {
       <div className="lobby-card">
         <RoomHeader title="Waiting" onBack={onBack} />
         <div className="lobby-content">
-          <PlayerIdentity image="/assets/img/isaw.png">
+          <PlayerIdentity image={isawAsset}>
             <PlayerNameField value={room.name} readOnly />
             <RoomCodeField value={room.roomKey} readOnly />
           </PlayerIdentity>

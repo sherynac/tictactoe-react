@@ -1,5 +1,7 @@
+import isawAsset from "../../../assets/img/isaw.png";
+import kwekKwekAsset from "../../../assets/img/kwek-kwek.png";
 export default function PlayerCard({ player, slot, active, isCurrent }) {
-  const avatars = ["/assets/img/isaw.png", "/assets/img/kwek-kwek.png"];
+  const avatars = [isawAsset, kwekKwekAsset];
   return (
     <div className={`game-player game-player--${slot === 0 ? "one" : "two"}${active ? " game-player--active" : ""}`}
       aria-current={active && isCurrent ? "true" : undefined}>

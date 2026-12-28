@@ -1,9 +1,10 @@
+import leafPicAsset from "../../assets/img/leaf-pic.png";
 import BoardCell from "./BoardCell";
 
 export default function Board({ board, players, locked, winningLine, onCellClick }) {
   return (
     <div className="game-board-wrap">
-      <img className="game-leaf" src="/assets/img/leaf-pic.png" alt="" />
+      <img className="game-leaf" src={leafPicAsset} alt="" />
       <div className="game-board">
         <div className="game-board-texture" aria-hidden="true" />
         <div className="game-grid" role="group" aria-label="Tic-tac-toe board">

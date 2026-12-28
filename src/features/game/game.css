@@ -30,7 +30,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url("/assets/img/leaf-bg.png") center / cover;
+  background: url("../../assets/img/leaf-bg.png") center / cover;
   opacity: 50%;
   pointer-events: none;
 }

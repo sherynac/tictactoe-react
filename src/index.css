@@ -69,7 +69,7 @@ body {
   width: 100%;
   min-height: 100vh;
   font-family: "Inter", sans-serif;
-  background: url("/assets/img/background.png") center / cover no-repeat;
+  background: url("./assets/img/background.png") center / cover no-repeat;
 }
 
 #root * {
@@ -78,22 +78,22 @@ body {
 
 @font-face {
   font-family: "Cubao Wide";
-  src: url(/assets/fonts/Cubao-Wide.otf);
+  src: url(./assets/fonts/Cubao-Wide.otf);
 }
 
 @font-face {
   font-family: "Cubao";
-  src: url(/assets/fonts/Cubao-Regular.otf);
+  src: url(./assets/fonts/Cubao-Regular.otf);
 }
 
 @font-face {
   font-family: "Cubao Narrow";
-  src: url(/assets/fonts/Cubao-Narrow.otf);
+  src: url(./assets/fonts/Cubao-Narrow.otf);
 }
 
 @font-face {
   font-family: "Inter";
-  src: url(/assets/fonts/Inter.ttf);
+  src: url(./assets/fonts/Inter.ttf);
 }
 
 /* Shared color tokens */

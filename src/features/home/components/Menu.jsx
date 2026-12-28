@@ -1,3 +1,4 @@
+import hotTusokAsset from "../../../assets/gif/hot-tusok.gif";
 export default function Menu({ onCreate, onJoin, onHistory, onInstructions }) {
   const actions = [
     { label: "Create Room", onClick: onCreate },
@@ -9,7 +10,7 @@ export default function Menu({ onCreate, onJoin, onHistory, onInstructions }) {
   return (
     <div className="menu">
       <section className="menu-card" aria-label="Tic-Tac-Toe main menu">
-        <img className="menu-gif" src="/assets/gif/hot-tusok.gif" alt="" />
+        <img className="menu-gif" src={hotTusokAsset} alt="" />
         <h1 className="menu-title" aria-label="Tic-Tac-Toe">
           <span className="menu-title-tic">Tic</span>
           <span className="menu-title-dash" aria-hidden="true">-</span>
