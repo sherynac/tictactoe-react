@@ -1,0 +1,94 @@
+:root {
+  --color-primary: #58351f;
+  --color-blue: #14558a;
+  --color-red: #bd402f;
+  --color-yellow: #e5aa18;
+  --color-green: #a2d17d;
+  --color-green-border: #2c6705;
+  --color-neutral: #fee9a6;
+  --color-highlight: #f3ca6d;
+  --color-hover: #84502f;
+
+  --color-toast-confirm: #d1ffac;
+  --color-toast-info: #a4d1f6;
+  --color-toast-warning: #ff9284;
+
+  --font-size-xxxs: 0.625rem;
+  --font-size-xxs: 0.6875rem;
+  --font-size-xs: 0.75rem;
+  --font-size-label: 1.125rem;
+  --font-size-badge-lg: 1.4rem;
+  --font-size-button-lg: 1.35rem;
+  --font-size-heading: 1.75rem;
+  --font-size-title-sm: 2.25rem;
+  --font-size-title: 2.5rem;
+  --font-size-display: 3.5rem; 
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 3rem;
+
+  --card-border-width: 0.375rem;
+  --card-border-radius: 1rem;
+
+  --badge-border-radius: 3rem;
+  --button-compact-border-radius: 0.375rem;
+  --button-border-radius: 0.9rem;
+  --button-border-width: 0.125rem;
+
+  --highlight-border-radius: 0.3rem;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+#root {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  font-family: "Inter", sans-serif;
+  background: url("/assets/img/background.png") center / cover no-repeat;
+}
+
+#root * {
+  box-sizing: inherit;
+}
+
+@font-face {
+  font-family: "Cubao Wide";
+  src: url(/assets/fonts/Cubao-Wide.otf);
+}
+
+@font-face {
+  font-family: "Cubao";
+  src: url(/assets/fonts/Cubao-Regular.otf);
+}
+
+@font-face {
+  font-family: "Cubao Narrow";
+  src: url(/assets/fonts/Cubao-Narrow.otf);
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url(/assets/fonts/Inter.ttf);
+}
+
+/* Shared color tokens */
+:root {
+  --color-border-dark: #2d190e;
+}

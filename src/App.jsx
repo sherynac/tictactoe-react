@@ -1,19 +1,38 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import backIcon from "./assets/img/back-icon.png";
+import { useState } from "react";
+import HomeScreen from "./features/home/HomeScreen";
 
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Game from './pages/Game';
+const titles = { create: "Create Room", join: "Join Room", history: "Game History" };
 
 function App() {
+  const [screen, setScreen] = useState("home");
+
+  if (screen === "home") {
     return (
-        <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/game" element={<Game />} />
-            </Routes>
-        </BrowserRouter>
+      <HomeScreen
+        onCreate={() => setScreen("create")}
+        onJoin={() => setScreen("join")}
+        onHistory={() => setScreen("history")}
+      />
     );
+  }
+
+  return (
+    <main className="home">
+      <section className="instructions">
+        <div className="instructions-card">
+          <div className="instructions-header">
+            <button type="button" className="instructions-back" aria-label="Back to menu" onClick={() => setScreen("home")}>
+              <img className="instructions-back-icon" src={backIcon} alt="" />
+            </button>
+            <h1>{titles[screen]}</h1>
+          </div>
+          <p>{screen === "history" ? "No game history yet." : "Room connections are not available in this local preview."}</p>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 export default App;
+
