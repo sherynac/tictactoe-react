@@ -13,6 +13,8 @@
   --color-toast-info: #a4d1f6;
   --color-toast-warning: #ff9284;
 
+  --font-size-stick: 0.6rem;
+  --font-size-compact: 0.8125rem;
   --font-size-xxxs: 0.625rem;
   --font-size-xxs: 0.6875rem;
   --font-size-xs: 0.75rem;
@@ -31,6 +33,10 @@
   --font-size-2xl: 2rem;
   --font-size-3xl: 3rem;
 
+  --game-board-radius: 1.8rem;
+  --game-board-radius-sm: 1.2rem;
+  --game-card-radius: 2rem;
+  --game-card-radius-sm: 1.4rem;
   --card-border-width: 0.375rem;
   --card-border-radius: 1rem;
 
@@ -93,4 +99,6 @@ body {
 :root {
   --color-border-dark: #2d190e;
 }
+
+
 
