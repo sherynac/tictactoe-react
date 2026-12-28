@@ -13,6 +13,7 @@
   --color-toast-info: #a4d1f6;
   --color-toast-warning: #ff9284;
 
+  --font-size-symbol: 0.65rem;
   --font-size-stick: 0.6rem;
   --font-size-compact: 0.8125rem;
   --font-size-xxxs: 0.625rem;
@@ -99,6 +100,7 @@ body {
 :root {
   --color-border-dark: #2d190e;
 }
+
 
 
 
