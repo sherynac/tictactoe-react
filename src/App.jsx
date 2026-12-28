@@ -9,26 +9,25 @@ function App() {
   const [screen, setScreen] = useState("home");
   const [gameRoom, setGameRoom] = useState(null);
   const { games, saveGame } = useHistoryRecords();
+  function goHome() { setScreen("home"); }
+  function startGame(room) {
+    setGameRoom(room);
+    setScreen("game");
+  }
 
   if (screen === "home") {
     return <HomeScreen onCreate={() => setScreen("host")} onJoin={() => setScreen("join")} onHistory={() => setScreen("history")} />;
   }
-
   if (screen === "host" || screen === "join") {
-    return <RoomScreen key={screen} mode={screen} onBack={() => setScreen("home")}
-      onSuccess={(room) => { setGameRoom(room); setScreen("game"); }} />;
+    return <RoomScreen key={screen} mode={screen} onBack={goHome} onSuccess={startGame} />;
   }
-
   if (screen === "game") {
     return <GameScreen roomKey={gameRoom.roomKey} players={[{ name: "Isaw Master" }, { name: gameRoom.name }]}
-      onGameComplete={saveGame} onBack={() => setScreen("home")} />;
+      onGameComplete={saveGame} onBack={goHome} />;
   }
-
   if (screen === "history") {
-    return <History games={games} sessionPlayerId={gameRoom?.name?.trim().toLowerCase() ?? null}
-      onBack={() => setScreen("home")} />;
+    return <History games={games} sessionPlayerId={gameRoom?.name?.trim().toLowerCase() ?? null} onBack={goHome} />;
   }
-
   return null;
 }
 

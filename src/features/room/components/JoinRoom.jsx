@@ -1,23 +1,12 @@
 import kwekKwekAsset from "../../../assets/img/kwek-kwek.png";
-import { useState } from "react";
+import useJoinRoom from "../hooks/useJoinRoom";
 import RoomHeader from "./RoomHeader";
 import PlayerIdentity from "./PlayerIdentity";
 import PlayerNameField from "./PlayerNameField";
 import RoomCodeField from "./RoomCodeField";
 
 export default function JoinRoom({ onBack, onSubmit }) {
-  const [name, setName] = useState("");
-  const [roomKey, setRoomKey] = useState("");
-  const [error, setError] = useState("");
-  function submit(event) {
-    event.preventDefault();
-    if (!roomKey.trim()) {
-      setError("Enter a room code.");
-      document.getElementById("lobby-code")?.focus();
-      return;
-    }
-    onSubmit?.({ name: name.trim() || "Quick Quick", roomKey: roomKey.trim() });
-  }
+  const { name, setName, roomKey, changeCode, error, codeRef, submit } = useJoinRoom(onSubmit);
   return (
     <section className="lobby lobby-join">
       <div className="lobby-card">
@@ -25,7 +14,7 @@ export default function JoinRoom({ onBack, onSubmit }) {
         <form className="lobby-content" onSubmit={submit}>
           <PlayerIdentity image={kwekKwekAsset}>
             <PlayerNameField value={name} placeholder="Quick Quick" onChange={(event) => setName(event.target.value)} />
-            <RoomCodeField value={roomKey} error={error} onChange={(event) => { setRoomKey(event.target.value); setError(""); }} />
+            <RoomCodeField value={roomKey} error={error} onChange={changeCode} inputRef={codeRef} />
           </PlayerIdentity>
           <button className="lobby-btn" type="submit">Join Room</button>
         </form>

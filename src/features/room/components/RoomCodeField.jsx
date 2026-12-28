@@ -1,24 +1,8 @@
 import copyIconAsset from "../../../assets/img/copy-icon.png";
-import { useEffect, useRef, useState } from "react";
+import useRoomCodeField from "../hooks/useRoomCodeField";
 
-export default function RoomCodeField({ value, onChange, readOnly = false, error = "" }) {
-  const inputRef = useRef(null);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1500);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  async function copyCode() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-    } catch {
-      inputRef.current?.select();
-    }
-  }
+export default function RoomCodeField({ value, onChange, readOnly = false, error = "", inputRef: externalRef }) {
+  const { inputRef, copied, copyCode } = useRoomCodeField(value, externalRef);
 
   return (
     <>
