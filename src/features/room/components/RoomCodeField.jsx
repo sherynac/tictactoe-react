@@ -10,7 +10,7 @@ export default function RoomCodeField({ value, onChange, readOnly = false, error
       <div className={`lobby-code-wrap${readOnly ? " lobby-code-wrap--copyable" : ""}${copied ? " lobby-code-wrap--copied" : ""}`}>
         <input ref={inputRef} className={`lobby-input${error ? " lobby-input--invalid" : ""}${copied ? " lobby-input--copied" : ""}`}
           id="lobby-code" value={value} onChange={onChange} readOnly={readOnly}
-          maxLength={6} placeholder="Enter room code" autoComplete="off" spellCheck={false}
+          maxLength={8} placeholder="Enter room code" autoComplete="off" spellCheck={false}
           aria-invalid={error ? true : undefined} aria-describedby={error ? "lobby-error" : undefined} />
         {readOnly && <button className="lobby-copy" type="button" aria-label="Copy room code" onClick={copyCode}>
           <img className="lobby-copy-icon" src={copyIconAsset} alt="" />

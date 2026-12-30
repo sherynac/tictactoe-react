@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import useGame from "./useGame";
+import useRemoteGame from "./useRemoteGame";
 import useGameCopyCode from "./useGameCopyCode";
 
-export default function useGameScreen({ players, onBack, onGameComplete, isSpectator }) {
-  const game = useGame();
+export default function useGameScreen({ room, onBack, onGameComplete, isSpectator }) {
+  const game = useRemoteGame(room);
+  const players = game.players;
   const { message, copyCode } = useGameCopyCode();
   const [confirmExit, setConfirmExit] = useState(false);
   const recordedRound = useRef(null);
@@ -13,7 +14,7 @@ export default function useGameScreen({ players, onBack, onGameComplete, isSpect
     : `${players[game.turn].name}'s turn`;
 
   const recordRound = useCallback((finished) => {
-    if (!onGameComplete || !game.roundId || recordedRound.current === game.roundId) return;
+    if (isSpectator || !onGameComplete || !game.canRecord || !game.roundId || recordedRound.current === game.roundId) return;
     recordedRound.current = game.roundId;
     onGameComplete({
       id: game.roundId,
@@ -21,12 +22,16 @@ export default function useGameScreen({ players, onBack, onGameComplete, isSpect
       moves: game.moves,
       winner: game.result?.winner ?? null,
       finished,
-      finishedAt: game.moves.at(-1)?.datesave,
+      abandoned: !!game.result?.abandoned,
+      finishedAt: game.endedAt ?? game.moves.at(-1)?.datesave,
     });
-  }, [game.roundId, game.moves, game.result, onGameComplete, players]);
+  }, [game.canRecord, game.roundId, game.moves, game.result, game.endedAt, isSpectator, onGameComplete, players]);
 
   useEffect(() => {
-    if (game.result) recordRound(true);
+    if (game.result) {
+      recordRound(true);
+      setConfirmExit(false);
+    }
   }, [game.result, recordRound]);
 
   function leaveGame() {
@@ -35,11 +40,15 @@ export default function useGameScreen({ players, onBack, onGameComplete, isSpect
   }
 
   function requestExit() {
-    if (isSpectator || game.board.every((cell) => cell === null)) leaveGame();
+    if (isSpectator || game.result) leaveGame();
     else setConfirmExit(true);
+  }
+
+  async function confirmForfeit() {
+    if (await game.forfeit()) setConfirmExit(false);
   }
 
   const resultTitle = winner === null ? "It's a draw!" : `${players[winner]?.name} wins!`;
 
-  return { game, message, copyCode, confirmExit, setConfirmExit, winner, turnText, leaveGame, requestExit, resultTitle };
+  return { game, message, copyCode, confirmExit, setConfirmExit, confirmForfeit, winner, turnText, leaveGame, requestExit, resultTitle };
 }

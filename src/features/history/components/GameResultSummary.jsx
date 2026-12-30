@@ -8,7 +8,7 @@ export default function GameResultSummary({ game }) {
     new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
   return (
     <>
-      <p className="replay-meta">{unfinished ? "Unfinished game · Last move" : "Finished"} {formatted}</p>
+      <p className="replay-meta">{game.abandoned ? "Ended by forfeit" : unfinished ? "Unfinished game · Last move" : "Finished"} {formatted}</p>
       <div className="replay-versus">
         <PlayerResultCard player={game.players[0]} slot={0} winner={game.winner} finished={!unfinished} />
         <span className={`replay-vs${unfinished ? " replay-vs--unfinished" : draw ? " replay-vs--draw" : ""}`}>

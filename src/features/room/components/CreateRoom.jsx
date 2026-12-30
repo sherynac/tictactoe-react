@@ -4,11 +4,11 @@ import RoomHeader from "./RoomHeader";
 import PlayerIdentity from "./PlayerIdentity";
 import PlayerNameField from "./PlayerNameField";
 
-export default function CreateRoom({ onBack, onSubmit }) {
+export default function CreateRoom({ onBack, onSubmit, error, loading }) {
   const [name, setName] = useState("");
   function submit(event) {
     event.preventDefault();
-    onSubmit?.({ name: name.trim() || "Isaw Master" });
+    if (name.trim()) onSubmit?.({ name: name.trim() });
   }
   return (
     <section className="lobby lobby-create">
@@ -18,7 +18,8 @@ export default function CreateRoom({ onBack, onSubmit }) {
           <PlayerIdentity image={isawAsset}>
             <PlayerNameField value={name} onChange={(event) => setName(event.target.value)} />
           </PlayerIdentity>
-          <button className="lobby-btn" type="submit">Create Game</button>
+          {error && <p className="lobby-error" role="alert">{error}</p>}
+          <button className="lobby-btn" type="submit" disabled={loading}>{loading ? "Creating…" : "Create Game"}</button>
         </form>
       </div>
     </section>

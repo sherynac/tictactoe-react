@@ -4,7 +4,7 @@ import RoomHeader from "./RoomHeader";
 import PlayerIdentity from "./PlayerIdentity";
 import RoomCodeField from "./RoomCodeField";
 
-export default function WatchRoom({ onBack, onSubmit }) {
+export default function WatchRoom({ onBack, onSubmit, error: requestError, loading }) {
   const { roomKey, changeCode, error, codeRef, submit } = useJoinRoom(onSubmit, false);
 
   return (
@@ -15,7 +15,8 @@ export default function WatchRoom({ onBack, onSubmit }) {
           <PlayerIdentity image={leafAsset}>
             <RoomCodeField value={roomKey} error={error} onChange={changeCode} inputRef={codeRef} />
           </PlayerIdentity>
-          <button className="lobby-btn" type="submit">Watch Room</button>
+          {requestError && <p className="lobby-error" role="alert">{requestError}</p>}
+          <button className="lobby-btn" type="submit" disabled={loading}>{loading ? "Opening…" : "Watch Room"}</button>
         </form>
       </div>
     </section>

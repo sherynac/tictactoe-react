@@ -13,8 +13,9 @@ export default function ActionModal({ title, children, variant = "default", onDi
       <h2 className="modal-title" id="action-modal-title">{title}</h2>
       <div className="modal-subtext">{children}</div>
       <div className="modal-actions">
-        {actions.map(({ label, onClick, primary }) => (
-          <button key={label} type="button" className={`modal-btn modal-btn-${primary ? "confirm" : "dismiss"}`} onClick={onClick}>{label}</button>
+        {actions.map(({ label, onClick, primary, disabled }) => (
+          <button key={label} type="button" disabled={disabled}
+            className={`modal-btn modal-btn-${primary ? "confirm" : "dismiss"}`} onClick={onClick}>{label}</button>
         ))}
       </div>
     </dialog>

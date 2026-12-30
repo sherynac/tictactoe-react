@@ -11,18 +11,19 @@ import TurnIndicator from "./components/TurnIndicator";
 import "./game.css";
 
 export default function GameScreen({
-  roomKey = "LOCAL", players = [{ name: "Isaw Master" }, { name: "Quick Quick" }],
+  room,
   onBack, onGameComplete, isSpectator = false,
 }) {
-  const { game, message, copyCode, confirmExit, setConfirmExit, winner, turnText,
-    leaveGame, requestExit, resultTitle } = useGameScreen({ players, onBack, onGameComplete, isSpectator });
+  const { game, message, copyCode, confirmExit, setConfirmExit, confirmForfeit, winner, turnText,
+    leaveGame, requestExit, resultTitle } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
+  const players = game.players;
 
   return (
     <main className="game">
       <div className="game-topbar">
         <BackButton className="game-back" onBack={requestExit} label="Back to lobby" text="Lobby" />
         {isSpectator && <div className="game-spectator-badge" role="status">You are spectating</div>}
-        <RoomCodeDisplay roomKey={roomKey} onCopy={() => copyCode(roomKey)} copied={!!message} />
+        <RoomCodeDisplay roomKey={room.roomKey} onCopy={() => copyCode(room.roomKey)} copied={!!message} />
       </div>
       <section className="game-scoreboard" aria-label="Scoreboard">
         <PlayerCard player={{ ...players[0], points: game.points[0] }} slot={0}
@@ -31,21 +32,21 @@ export default function GameScreen({
         <PlayerCard player={{ ...players[1], points: game.points[1] }} slot={1}
           active={game.result ? winner === 1 : game.turn === 1} isCurrent={!game.result} />
       </section>
-      <TurnIndicator text={turnText} />
-      <Board board={game.board} players={players} locked={!!game.result || isSpectator}
+      <TurnIndicator text={game.result || game.connected ? turnText : "Connecting to the room…"} />
+      <Board board={game.board} players={players} locked={game.locked}
         winningLine={game.result?.line} onCellClick={game.playCell} />
       {confirmExit ? (
-        <GameExitOverlay onCancel={() => setConfirmExit(false)} onLeave={leaveGame} />
+        <GameExitOverlay onCancel={() => setConfirmExit(false)} onLeave={confirmForfeit}
+          busy={game.ending} error={game.error} />
       ) : game.showResult && (
         <ActionModal title={resultTitle} onDismiss={leaveGame}
           actions={[
             { label: "Leave", onClick: leaveGame },
-            ...(!isSpectator ? [{ label: "Play again", onClick: game.nextRound, primary: true }] : []),
           ]}>
-          {winner === null ? "Nobody wins this time." : "Three in a row!"}
+          {game.result?.abandoned ? "Game ended by forfeit." : winner === null ? "Nobody wins this time." : "Three in a row!"}
         </ActionModal>
       )}
-      <Toast message={message} />
+      <Toast message={confirmExit ? "" : game.error || message} />
     </main>
   );
 }

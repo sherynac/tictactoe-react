@@ -4,7 +4,7 @@ const STORAGE_KEY = "tictactoe-local-history";
 
 function readRecords() {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
+    const stored = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
     return Array.isArray(stored) ? stored.filter((game) =>
       game && typeof game.id === "string" && Array.isArray(game.players) &&
       game.players.length === 2 && game.players.every((player) => player && typeof player.name === "string" && typeof player.id === "string") &&
@@ -20,7 +20,7 @@ export default function useHistoryRecords() {
   const [games, setGames] = useState(readRecords);
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(games));
     } catch {
       // Keep the records in memory if browser storage is unavailable.
     }
@@ -32,3 +32,4 @@ export default function useHistoryRecords() {
 
   return { games, saveGame };
 }
+
