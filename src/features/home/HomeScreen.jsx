@@ -4,7 +4,7 @@ import Instructions from "./components/Instructions";
 import "./home.css";
 
 
-export default function HomeScreen({ onCreate, onJoin, onHistory }) {
+export default function HomeScreen({ onCreate, onJoin, onWatch, onHistory }) {
   const [showInstructions, setShowInstructions] = useState(false);
 
   return (
@@ -15,6 +15,7 @@ export default function HomeScreen({ onCreate, onJoin, onHistory }) {
         <Menu
           onCreate={onCreate}
           onJoin={onJoin}
+          onWatch={onWatch}
           onHistory={onHistory}
           onInstructions={() => setShowInstructions(true)}
         />

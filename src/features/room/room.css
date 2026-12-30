@@ -475,3 +475,15 @@
   white-space: nowrap;
   border: 0;
 }
+
+.lobby-watch .lobby-title-first {
+  color: var(--color-blue);
+}
+
+.lobby-input#lobby-code {
+  text-transform: uppercase;
+}
+
+.lobby-input#lobby-code::placeholder {
+  text-transform: none;
+}

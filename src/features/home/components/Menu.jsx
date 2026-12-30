@@ -1,8 +1,9 @@
 import hotTusokAsset from "../../../assets/gif/hot-tusok.gif";
-export default function Menu({ onCreate, onJoin, onHistory, onInstructions }) {
+export default function Menu({ onCreate, onJoin, onWatch, onHistory, onInstructions }) {
   const actions = [
     { label: "Create Room", onClick: onCreate },
     { label: "Join Room", onClick: onJoin },
+    { label: "Watch Room", onClick: onWatch },
     { label: "Instructions", onClick: onInstructions },
     { label: "Game History", onClick: onHistory },
   ];
