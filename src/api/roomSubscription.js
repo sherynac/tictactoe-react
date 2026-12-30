@@ -1,21 +1,27 @@
 function frame(command, headers = {}, body = "") {
-  return command + "\n" + Object.entries(headers).map(([key, value]) => key + ":" + value).join("\n") + "\n\n" + body + "\0";
+  const lines = [command, ...Object.entries(headers).map(([key, value]) => key + ":" + value)];
+  return lines.join("\n") + "\n\n" + body + "\0";
 }
 
 // Spring's simple broker speaks STOMP over a native WebSocket.
-export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnectionChange }) {
+export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnectionChange, onRematch }) {
   const url = new URL(import.meta.env.VITE_WS_URL || "/ws", window.location.href);
   if (url.protocol === "http:") url.protocol = "ws:";
   if (url.protocol === "https:") url.protocol = "wss:";
   let socket;
   let retry;
   let stopped = false;
+  let stompConnected = false;
   let buffer = "";
 
   function connect() {
     if (stopped) return;
     socket = new WebSocket(url, ["v12.stomp"]);
     socket.onopen = () => {
+      if (stopped) {
+        socket.close(1000);
+        return;
+      }
       socket.send(frame("CONNECT", { "accept-version": "1.2", host: url.host, "heart-beat": "0,0" }));
     };
     socket.onmessage = (event) => {
@@ -34,7 +40,9 @@ export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnec
         }));
         const body = raw.slice(separator + 2);
         if (command === "CONNECTED") {
+          stompConnected = true;
           socket.send(frame("SUBSCRIBE", { id: "room", destination: "/topic/rooms/" + roomId, ack: "auto" }));
+          socket.send(frame("SUBSCRIBE", { id: "rematch", destination: "/topic/rooms/" + roomId + "/rematch", ack: "auto" }));
           socket.send(frame("SUBSCRIBE", { id: "errors", destination: "/topic/rooms/" + roomId + "/errors", ack: "auto" }));
           onConnectionChange?.(true);
           onConnected?.();
@@ -42,6 +50,7 @@ export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnec
           try {
             const data = JSON.parse(body);
             if (headers.subscription === "errors") onError?.(data);
+            else if (headers.subscription === "rematch") onRematch?.(data);
             else onGame?.(data);
           } catch { onError?.({ message: "An invalid room update was received." }); }
         } else if (command === "ERROR") {
@@ -51,20 +60,28 @@ export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnec
     };
     socket.onerror = () => socket.close();
     socket.onclose = () => {
+      stompConnected = false;
       buffer = "";
       onConnectionChange?.(false);
       if (!stopped) retry = setTimeout(connect, 2000);
     };
   }
-  connect();
+  // StrictMode may run setup and cleanup immediately in development.
+  const initialConnection = setTimeout(connect, 0);
   return () => {
     stopped = true;
+    clearTimeout(initialConnection);
     clearTimeout(retry);
     if (socket) {
       socket.onclose = null;
       socket.onmessage = null;
       socket.onerror = null;
-      socket.close();
+      if (socket.readyState === WebSocket.CONNECTING) {
+        socket.onopen = () => socket.close(1000);
+      } else if (socket.readyState === WebSocket.OPEN) {
+        if (stompConnected) socket.send(frame("DISCONNECT"));
+        socket.close(1000);
+      }
     }
   };
 }

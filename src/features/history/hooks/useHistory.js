@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
-import * as api from "../historyApi";
+import * as api from "../api/historyApi";
 import { historyGame } from "../historyGame";
+import { readSession } from "../../../session/gameSession";
 
 const PAGE_SIZE = 10;
 const NO_PLAYER_MESSAGE = "Wala pang tusok, boss! — Play a game to see your game history";
+
+function currentPlayer() {
+  const player = readSession().player;
+  return player ? { id: player.playerId, name: player.playerName } : null;
+}
 
 export default function useHistory() {
   const [mode, setMode] = useState("game");

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getGame, getReplay } from "../historyApi";
+import { getGame, getReplay } from "../api/historyApi";
 import { historyGame } from "../historyGame";
 
 export default function useHistoryDetail(gameId) {
