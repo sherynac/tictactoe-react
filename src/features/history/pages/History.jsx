@@ -6,13 +6,13 @@ import Pagination from "../components/Pagination";
 import HistoryDetail from "./HistoryDetail";
 import "../history.css";
 
-export default function History({ games = [], sessionPlayerId = null, onBack }) {
-  const history = useHistory(games, sessionPlayerId);
+export default function History({ onBack }) {
+  const history = useHistory();
   if (history.selectedGame) {
     return <HistoryDetail game={history.selectedGame} onBack={history.backFromDetail} />;
   }
   const subtitle = history.mode === "player" ? "Pick a player to see their games"
-    : history.selectedPlayer?.name ?? (sessionPlayerId ? "Your games" : "Local games");
+    : history.selectedPlayer?.name ?? "All games";
   return (
     <section className="history">
       <div className="history-card">
@@ -24,14 +24,12 @@ export default function History({ games = [], sessionPlayerId = null, onBack }) 
         </div>
         <p className="history-subtitle">{subtitle}</p>
         <div className="history-body">
-          {!history.items.length ? (
-            <p className="history-status" role="status">{history.mode === "player" ? "No players yet." : "No games played yet."}</p>
-          ) : history.mode === "player" ? (
-            <PlayerHistoryList players={history.items} activeId={sessionPlayerId} onSelect={history.selectPlayer} />
-          ) : (
-            <GameHistoryList games={history.items} onSelect={history.openGame} offset={(history.page - 1) * 10} />
-          )}
-          <Pagination page={history.page} pageCount={history.pageCount} onPageChange={history.setPage} />
+          {history.loading ? <p className="history-status" role="status">Loading history…</p>
+            : history.error ? <p className="history-status" role="alert">{history.error} <button className="history-open" onClick={history.retry}>Retry</button></p>
+            : !history.items.length ? <p className="history-status" role="status">{history.mode === "player" ? "No players yet." : "No games yet."}</p>
+            : history.mode === "player" ? <PlayerHistoryList players={history.items} onSelect={history.selectPlayer} />
+            : <GameHistoryList games={history.items} onSelect={history.openGame} offset={(history.page - 1) * 10} />}
+          {!history.loading && !history.error && <Pagination page={history.page} pageCount={history.pageCount} onPageChange={history.setPage} />}
         </div>
       </div>
     </section>

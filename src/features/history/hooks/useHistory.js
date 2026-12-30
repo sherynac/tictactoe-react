@@ -1,50 +1,79 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import * as api from "../historyApi";
+import { historyGame } from "../historyGame";
 
-export default function useHistory(games = [], sessionPlayerId = null) {
+const PAGE_SIZE = 10;
+const NO_PLAYER_MESSAGE = "Wala pang tusok, boss! — Play a game to see your game history";
+
+export default function useHistory() {
   const [mode, setMode] = useState("game");
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [selectedGame, setSelectedGame] = useState(null);
   const [page, setPage] = useState(1);
-  const playerId = selectedPlayer?.id ?? sessionPlayerId;
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
-  const players = useMemo(() => {
-    const byId = new Map();
-    games.forEach((game) => game.players.forEach((player, slot) => {
-      const current = byId.get(player.id) ?? { ...player, games: 0, wins: 0 };
-      current.games += 1;
-      if (game.finished && game.winner === slot) current.wins += 1;
-      byId.set(player.id, current);
-    }));
-    return [...byId.values()];
-  }, [games]);
-
-  const playerGames = useMemo(() =>
-    playerId ? games.filter((game) => game.players.some((player) => player.id === playerId)) : games,
-  [games, playerId]);
+  useEffect(() => {
+    if (selectedGame) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      setLoading(true);
+      setError("");
+      setItems([]);
+      try {
+        let list = [];
+        let count = 0;
+        if (mode === "player") {
+          const players = await api.getPlayerStats(signal);
+          list = players.map((player) => ({
+            id: player.playerId,
+            name: player.playerName,
+            games: player.games,
+            wins: player.wins,
+          }));
+          count = list.length;
+        } else if (selectedPlayer) {
+          const result = await api.getPlayerGames(selectedPlayer.id, page, signal);
+          list = result.games.map((game) => historyGame(game));
+          count = result.total;
+        }
+        if (!signal.aborted) {
+          setItems(list);
+          setTotal(count);
+        }
+      } catch (err) {
+        if (!signal.aborted) setError(err.message);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [mode, selectedPlayer, selectedGame, page, refresh]);
 
   function changeMode(next) {
     setMode(next);
+    setSelectedPlayer(null);
     setSelectedGame(null);
     setPage(1);
   }
   function selectPlayer(player) {
-    setSelectedPlayer(player.id === sessionPlayerId ? null : player);
-    changeMode("game");
+    setSelectedPlayer(player);
+    setMode("game");
+    setPage(1);
   }
-  function openGame(game) {
-    setSelectedGame(game);
-  }
-  function backFromDetail() {
-    setSelectedGame(null);
-  }
+  const serverPaged = mode === "game" && !!selectedPlayer;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const emptyMessage = mode === "game" && !selectedPlayer ? NO_PLAYER_MESSAGE : "";
 
-  const pageSize = 10;
-  const items = mode === "player" ? players : playerGames;
-  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
   return {
-    mode, changeMode, selectedPlayer, playerId, selectedGame, selectPlayer, openGame, backFromDetail,
-    items: items.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    page: currentPage, pageCount, setPage,
+    mode, changeMode, selectedPlayer, selectedGame, selectPlayer, page, pageCount, setPage,
+    items: serverPaged ? items : items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    loading, error, emptyMessage, retry: () => setRefresh((value) => value + 1),
+    openGame: setSelectedGame, backFromDetail: () => setSelectedGame(null),
   };
 }
