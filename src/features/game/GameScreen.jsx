@@ -12,27 +12,57 @@ import "./game.css";
 
 export default function GameScreen({
   room,
-  onBack, onGameComplete, isSpectator = false,
+  onBack,
+  onGameComplete,
+  isSpectator = false,
 }) {
-  const { game, message, notice, copyCode, confirmExit, setConfirmExit, confirmForfeit, winner, turnText,
-    leaveGame, requestExit, resultTitle, rematch, rematchBusy, rematchRequested, score, actionMessage, leaving } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
+  const {
+    game,
+    message,
+    notice,
+    copyCode,
+    confirmExit,
+    setConfirmExit,
+    confirmForfeit,
+    winner,
+    turnText,
+    leaveGame,
+    requestExit,
+    resultTitle,
+    rematch,
+    rematchBusy,
+    rematchRequested,
+    score,
+    actionMessage,
+    leaving,
+  } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
   const players = game.players;
   const abandoned = game.result?.abandoned;
 
   const resultText = abandoned
     ? `A player forfeited. ${players[winner]?.name ?? "The opponent"} wins!`
-    : winner === null ? "Nobody wins this time." : "Three in a row!";
+    : winner === null
+      ? "Nobody wins this time."
+      : "Three in a row!";
 
-  const opponentAskedRematch = !isSpectator && !rematchRequested && !game.leftPlayer
-    && game.rematchEvent?.gameId === game.roundId
-    && game.rematchEvent?.requestedBy !== room.playerId;
+  const opponentAskedRematch =
+    !isSpectator &&
+    !rematchRequested &&
+    !game.leftPlayer &&
+    game.rematchEvent?.gameId === game.roundId &&
+    game.rematchEvent?.requestedBy !== room.playerId;
 
   const modalActions = [
-    ...(!isSpectator && !abandoned && !game.leftPlayer ? [{
-      label: rematchRequested ? "Waiting…" : "Rematch",      onClick: rematch,
-      primary: true,
-      disabled: leaving || rematchBusy || rematchRequested,
-    }] : []),
+    ...(!isSpectator && !abandoned && !game.leftPlayer
+      ? [
+          {
+            label: rematchRequested ? "Waiting…" : "Rematch",
+            onClick: rematch,
+            primary: true,
+            disabled: leaving || rematchBusy || rematchRequested,
+          },
+        ]
+      : []),
     {
       label: leaving ? "Leaving…" : abandoned ? "Back to lobby" : "Leave",
       onClick: leaveGame,
@@ -44,41 +74,85 @@ export default function GameScreen({
   function getToast() {
     if (confirmExit && !game.result) return {};
     if (game.error) return { variant: "error", message: game.error };
-    if (game.leftPlayer) return { variant: "left", message: "A player has left the cart." };
+    if (game.leftPlayer)
+      return { variant: "left", message: "A player has left the cart." };
     if (game.showResult) return {};
     if (notice) return { variant: "error", message: notice };
-    if (message) return { variant: message.includes("copied") ? "success" : "error", message };
-    if (isSpectator) return { variant: "spectate", message: "Spectator mode: Tambay muna." };
+    if (message)
+      return {
+        variant: message.includes("copied") ? "success" : "error",
+        message,
+      };
     return {};
   }
 
   return (
     <main className="game">
       <div className="game-topbar">
-        <BackButton className="game-back" onBack={requestExit} label="Back to lobby" text="Lobby" disabled={leaving} />
-        <RoomCodeDisplay roomKey={room.roomKey} onCopy={() => copyCode(room.roomKey)}
-          copied={message.includes("copied")} />
+        <BackButton
+          className="game-back"
+          onBack={requestExit}
+          label="Back to lobby"
+          text="Lobby"
+          disabled={leaving}
+        />
+        {isSpectator && (
+          <p className="game-spectator-pill">You are spectating</p>
+        )}
+        <RoomCodeDisplay
+          roomKey={room.roomKey}
+          onCopy={() => copyCode(room.roomKey)}
+          copied={message.includes("copied")}
+        />
       </div>
       <section className="game-scoreboard" aria-label="Scoreboard">
-        <PlayerCard player={{ ...players[0], points: score.hostWins }} slot={0}
-          active={game.result ? winner === 0 : game.turn === 0} isCurrent={!game.result} />
+        <PlayerCard
+          player={{ ...players[0], points: score.hostWins }}
+          slot={0}
+          active={game.result ? winner === 0 : game.turn === 0}
+          isCurrent={!game.result}
+        />
         <DrawScoreCard draws={score.draws} />
-        <PlayerCard player={{ ...players[1], points: score.guestWins }} slot={1}
-          active={game.result ? winner === 1 : game.turn === 1} isCurrent={!game.result} />
+        <PlayerCard
+          player={{ ...players[1], points: score.guestWins }}
+          slot={1}
+          active={game.result ? winner === 1 : game.turn === 1}
+          isCurrent={!game.result}
+        />
       </section>
-      <TurnIndicator text={game.result || game.connected ? turnText : "Connecting to the room…"} />
-      <Board board={game.board} players={players} locked={game.locked}
-        winningLine={game.result?.line} onCellClick={game.playCell} />
+      <TurnIndicator
+        text={
+          game.result || game.connected ? turnText : "Connecting to the room…"
+        }
+      />
+      <Board
+        board={game.board}
+        players={players}
+        locked={game.locked}
+        winningLine={game.result?.line}
+        onCellClick={game.playCell}
+      />
       {confirmExit && !game.result ? (
-        <GameExitOverlay onCancel={() => setConfirmExit(false)} onLeave={confirmForfeit}
-          busy={game.ending} error={game.error} />
-      ) : game.showResult && (
-        <ActionModal title={abandoned ? "Game ended" : resultTitle} onDismiss={leaveGame}
-          actions={modalActions}>
-          <p>{resultText}</p>
-          {actionMessage && <p role="status">{actionMessage}</p>}
-          {opponentAskedRematch && <p>The other player requested a rematch.</p>}
-        </ActionModal>
+        <GameExitOverlay
+          onCancel={() => setConfirmExit(false)}
+          onLeave={confirmForfeit}
+          busy={game.ending}
+          error={game.error}
+        />
+      ) : (
+        game.showResult && (
+          <ActionModal
+            title={abandoned ? "Game ended" : resultTitle}
+            onDismiss={leaveGame}
+            actions={modalActions}
+          >
+            <p>{resultText}</p>
+            {actionMessage && <p role="status">{actionMessage}</p>}
+            {opponentAskedRematch && (
+              <p>The other player requested a rematch.</p>
+            )}
+          </ActionModal>
+        )
       )}
       <Toast key={game.showResult ? "over-modal" : "page"} {...getToast()} />
     </main>

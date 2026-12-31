@@ -1015,3 +1015,26 @@
     margin-top: 8px;
   }
 }
+/* ---------- Spectator pill ---------- */
+
+.game-spectator-pill {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border: 0.125rem solid #15568a;
+  border-radius: 999px;
+  background: #fde9a8;
+  color: #15568a;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .game-spectator-pill {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
