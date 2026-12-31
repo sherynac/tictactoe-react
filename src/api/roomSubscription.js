@@ -3,8 +3,7 @@ function frame(command, headers = {}, body = "") {
   return lines.join("\n") + "\n\n" + body + "\0";
 }
 
-// Spring's simple broker speaks STOMP over a native WebSocket.
-export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnectionChange, onRematch }) {
+export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnectionChange, onRematch, onPresence }) {
   const url = new URL(import.meta.env.VITE_WS_URL || "/ws", window.location.href);
   if (url.protocol === "http:") url.protocol = "ws:";
   if (url.protocol === "https:") url.protocol = "wss:";
@@ -44,6 +43,7 @@ export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnec
           socket.send(frame("SUBSCRIBE", { id: "room", destination: "/topic/rooms/" + roomId, ack: "auto" }));
           socket.send(frame("SUBSCRIBE", { id: "rematch", destination: "/topic/rooms/" + roomId + "/rematch", ack: "auto" }));
           socket.send(frame("SUBSCRIBE", { id: "errors", destination: "/topic/rooms/" + roomId + "/errors", ack: "auto" }));
+          socket.send(frame("SUBSCRIBE", { id: "presence", destination: "/topic/rooms/" + roomId + "/presence", ack: "auto" }));
           onConnectionChange?.(true);
           onConnected?.();
         } else if (command === "MESSAGE") {
@@ -51,6 +51,7 @@ export function subscribeToRoom(roomId, { onGame, onError, onConnected, onConnec
             const data = JSON.parse(body);
             if (headers.subscription === "errors") onError?.(data);
             else if (headers.subscription === "rematch") onRematch?.(data);
+            else if (headers.subscription === "presence") onPresence?.(data);
             else onGame?.(data);
           } catch { onError?.({ message: "An invalid room update was received." }); }
         } else if (command === "ERROR") {

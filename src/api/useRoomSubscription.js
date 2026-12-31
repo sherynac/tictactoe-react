@@ -11,6 +11,7 @@ export default function useRoomSubscription(roomId, handlers) {
       onGame: (game) => latest.current.onGame?.(game),
       onError: (error) => latest.current.onError?.(error),
       onRematch: (event) => latest.current.onRematch?.(event),
+      onPresence: (event) => latest.current.onPresence?.(event),
       onConnected: () => latest.current.onConnected?.(),
       onConnectionChange: setConnected,
     });
