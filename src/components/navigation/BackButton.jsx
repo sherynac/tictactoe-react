@@ -1,4 +1,3 @@
-import backIconAsset from "../../assets/img/back-icon.png";
 import backIcon from "../../assets/img/back-icon.png";
 
 export default function BackButton({

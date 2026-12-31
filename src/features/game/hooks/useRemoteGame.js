@@ -90,7 +90,6 @@ export default function useRemoteGame(room) {
     }
   }
 
-  // Catch up once when a spectator returns to the tab.
   const gameId = snapshot.info?.gameId;
   const gameStatus = snapshot.info?.status;
   useEffect(() => {

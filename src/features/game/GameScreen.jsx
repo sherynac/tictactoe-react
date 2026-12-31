@@ -13,7 +13,6 @@ import "./game.css";
 export default function GameScreen({
   room,
   onBack,
-  onGameComplete,
   isSpectator = false,
 }) {
   const {
@@ -35,7 +34,7 @@ export default function GameScreen({
     score,
     actionMessage,
     leaving,
-  } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
+  } = useGameScreen({ room, onBack, isSpectator });
   const players = game.players;
   const abandoned = game.result?.abandoned;
 
