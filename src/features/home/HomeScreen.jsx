@@ -3,7 +3,6 @@ import Menu from "./components/Menu";
 import Instructions from "./components/Instructions";
 import "./home.css";
 
-
 export default function HomeScreen({ onCreate, onJoin, onWatch, onHistory }) {
   const [showInstructions, setShowInstructions] = useState(false);
 
@@ -23,5 +22,3 @@ export default function HomeScreen({ onCreate, onJoin, onWatch, onHistory }) {
     </main>
   );
 }
-
-

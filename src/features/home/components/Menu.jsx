@@ -1,5 +1,11 @@
 import hotTusokAsset from "../../../assets/gif/hot-tusok.gif";
-export default function Menu({ onCreate, onJoin, onWatch, onHistory, onInstructions }) {
+export default function Menu({
+  onCreate,
+  onJoin,
+  onWatch,
+  onHistory,
+  onInstructions,
+}) {
   const actions = [
     { label: "Create Room", onClick: onCreate },
     { label: "Join Room", onClick: onJoin },
@@ -14,15 +20,24 @@ export default function Menu({ onCreate, onJoin, onWatch, onHistory, onInstructi
         <img className="menu-gif" src={hotTusokAsset} alt="" />
         <h1 className="menu-title" aria-label="Tic-Tac-Toe">
           <span className="menu-title-tic">Tic</span>
-          <span className="menu-title-dash" aria-hidden="true">-</span>
+          <span className="menu-title-dash" aria-hidden="true">
+            -
+          </span>
           <span className="menu-title-tac">Tac</span>
-          <span className="menu-title-dash" aria-hidden="true">-</span>
+          <span className="menu-title-dash" aria-hidden="true">
+            -
+          </span>
           <span className="menu-title-toe">Toe</span>
         </h1>
         <p className="menu-badge">Streetfood Edition</p>
         <nav className="menu-actions" aria-label="Game menu">
           {actions.map(({ label, onClick }) => (
-            <button key={label} type="button" className="menu-btn" onClick={onClick}>
+            <button
+              key={label}
+              type="button"
+              className="menu-btn"
+              onClick={onClick}
+            >
               {label}
             </button>
           ))}

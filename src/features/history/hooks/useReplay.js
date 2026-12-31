@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 
 const WIN_LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6],
-  [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
 ];
 
 export default function useReplay(game) {
@@ -23,10 +29,16 @@ export default function useReplay(game) {
   }, [status, step, moves.length]);
 
   const board = Array(9).fill(null);
-  moves.slice(0, step).forEach((move) => { board[move.index] = move.player; });
-  const line = status === "done" && game.winner !== null
-    ? WIN_LINES.find(([a, b, c]) => board[a] !== null && board[a] === board[b] && board[a] === board[c])
-    : null;
+  moves.slice(0, step).forEach((move) => {
+    board[move.index] = move.player;
+  });
+  const line =
+    status === "done" && game.winner !== null
+      ? WIN_LINES.find(
+          ([a, b, c]) =>
+            board[a] !== null && board[a] === board[b] && board[a] === board[c],
+        )
+      : null;
 
   function start() {
     if (!moves.length) return;

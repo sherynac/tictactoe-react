@@ -100,9 +100,10 @@ export default function useHistory() {
     shownPage: mode === "player" ? page : (shown?.page ?? page),
     pageCount: Math.max(1, Math.ceil((shown?.total ?? 0) / PAGE_SIZE)),
     setPage,
-    items: mode === "player"
-      ? list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-      : list,
+    items:
+      mode === "player"
+        ? list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+        : list,
     pending,
     loading: pending && slow,
     error,

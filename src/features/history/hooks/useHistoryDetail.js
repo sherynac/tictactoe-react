@@ -15,11 +15,15 @@ export default function useHistoryDetail(summary) {
       .then((replay) => {
         if (!controller.signal.aborted) {
           const moves = toReplayMoves(replay.moves);
-          const finishedAt = summary.finishedAt ?? (summary.finished ? moves.at(-1)?.datesave : undefined);
+          const finishedAt =
+            summary.finishedAt ??
+            (summary.finished ? moves.at(-1)?.datesave : undefined);
           setGame({ ...summary, finishedAt, moves });
         }
       })
-      .catch((err) => { if (!controller.signal.aborted) setError(err.message); });
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err.message);
+      });
     return () => controller.abort();
   }, [gameId, summary, attempt]);
   return { game, error, retry: () => setAttempt((value) => value + 1) };

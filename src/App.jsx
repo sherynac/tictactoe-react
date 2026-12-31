@@ -8,8 +8,9 @@ import { readSession, updateSession } from "./session/gameSession";
 
 function App() {
   const [gameRoom, setGameRoom] = useState(() => readSession().room ?? null);
-  const [screen, setScreen] = useState(() => gameRoom?.game ? "game" : gameRoom?.roomId ? "host" : "home");
-
+  const [screen, setScreen] = useState(() =>
+    gameRoom?.game ? "game" : gameRoom?.roomId ? "host" : "home",
+  );
 
   function goHome() {
     updateSession({ room: null });
@@ -22,15 +23,33 @@ function App() {
   }
 
   if (screen === "home") {
-    return <HomeScreen onCreate={() => setScreen("host")} onJoin={() => setScreen("join")}
-      onWatch={() => setScreen("watch")} onHistory={() => setScreen("history")} />;
+    return (
+      <HomeScreen
+        onCreate={() => setScreen("host")}
+        onJoin={() => setScreen("join")}
+        onWatch={() => setScreen("watch")}
+        onHistory={() => setScreen("history")}
+      />
+    );
   }
   if (screen === "host" || screen === "join" || screen === "watch") {
-    return <RoomScreen key={screen} mode={screen} onBack={goHome} onSuccess={startGame} />;
+    return (
+      <RoomScreen
+        key={screen}
+        mode={screen}
+        onBack={goHome}
+        onSuccess={startGame}
+      />
+    );
   }
   if (screen === "game" && gameRoom?.game) {
-    return <GameScreen room={gameRoom} isSpectator={gameRoom.role === "spectator"}
-      onBack={goHome} />;
+    return (
+      <GameScreen
+        room={gameRoom}
+        isSpectator={gameRoom.role === "spectator"}
+        onBack={goHome}
+      />
+    );
   }
   if (screen === "history") {
     return <History onBack={goHome} />;

@@ -52,8 +52,4 @@ export function Instructions({ onBack }) {
   );
 }
 
-
 export default Instructions;
-
-
-

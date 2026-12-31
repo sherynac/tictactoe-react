@@ -1,8 +1,8 @@
 .home {
-    width: 100%;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .menu {
@@ -462,17 +462,21 @@
   }
 }
 
-.instructions-title { margin: 0; }
+.instructions-title {
+  margin: 0;
+}
 .menu-btn {
   border-color: var(--color-border-dark);
   border-radius: var(--button-compact-border-radius);
 }
-.menu-btn:focus-visible, .instructions-back:focus-visible {
+.menu-btn:focus-visible,
+.instructions-back:focus-visible {
   outline: var(--button-border-width) solid var(--color-blue);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .menu-btn, .instructions-back { transition: none; }
+  .menu-btn,
+  .instructions-back {
+    transition: none;
+  }
 }
-
-

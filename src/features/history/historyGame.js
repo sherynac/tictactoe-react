@@ -12,7 +12,9 @@ export function historyGame(info, moves = []) {
     { id: info.hostPlayerId, name: info.hostPlayerName || "Player X" },
     { id: info.guestPlayerId, name: info.guestPlayerName || "Player O" },
   ];
-  const winnerIndex = players.findIndex((player) => player.id && player.id === info.winnerId);
+  const winnerIndex = players.findIndex(
+    (player) => player.id && player.id === info.winnerId,
+  );
   return {
     id: info.gameId,
     players,

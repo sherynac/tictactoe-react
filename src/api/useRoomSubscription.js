@@ -4,7 +4,9 @@ import { subscribeToRoom } from "./roomSubscription";
 export default function useRoomSubscription(roomId, handlers) {
   const latest = useRef(handlers);
   const [connected, setConnected] = useState(false);
-  useEffect(() => { latest.current = handlers; }, [handlers]);
+  useEffect(() => {
+    latest.current = handlers;
+  }, [handlers]);
   useEffect(() => {
     if (!roomId) return;
     return subscribeToRoom(roomId, {

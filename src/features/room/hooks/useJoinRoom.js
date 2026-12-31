@@ -30,5 +30,14 @@ export default function useJoinRoom(onSubmit, includeName = true) {
     if (includeName) details.name = name.trim();
     onSubmit?.(details);
   }
-  return { name, changeName, nameError, roomKey, changeCode, error, codeRef, submit };
+  return {
+    name,
+    changeName,
+    nameError,
+    roomKey,
+    changeCode,
+    error,
+    codeRef,
+    submit,
+  };
 }

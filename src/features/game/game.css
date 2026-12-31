@@ -215,7 +215,10 @@
   width: min(68.75rem, 100%);
   margin-top: clamp(0.5rem, 2vw, 1.2rem);
   display: grid;
-  grid-template-columns: minmax(0, 20.9375rem) minmax(9.375rem, 12.1875rem) minmax(0, 20.9375rem);
+  grid-template-columns: minmax(0, 20.9375rem) minmax(
+      9.375rem,
+      12.1875rem
+    ) minmax(0, 20.9375rem);
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
@@ -313,9 +316,6 @@
   font-weight: 800;
   line-height: 1.1;
 }
-
-
-
 
 .game {
   position: relative;
@@ -450,7 +450,10 @@
   }
 
   .game-scoreboard {
-    grid-template-columns: minmax(0, 1fr) minmax(6.875rem, 8.75rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(6.875rem, 8.75rem) minmax(
+        0,
+        1fr
+      );
     gap: 0.6rem;
   }
 
@@ -675,10 +678,7 @@
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(
-    0,
-    1fr
-  ); 
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1.5rem;
   background: rgba(0, 0, 0, 0.5);
@@ -693,7 +693,7 @@
   padding: 3.25rem 2rem 1.5rem;
   max-height: 90vh;
   overflow-y: auto;
-  container-type: inline-size; 
+  container-type: inline-size;
   background: var(--color-neutral);
   border: 0.3125rem solid var(--color-primary);
   border-radius: var(--card-border-radius);
@@ -732,12 +732,12 @@
 .modal-title {
   margin: 0;
   font-family: "Cubao Wide", sans-serif;
-  font-size: clamp(var(--font-size-xl), 6vw, var(--font-size-2xl)); 
+  font-size: clamp(var(--font-size-xl), 6vw, var(--font-size-2xl));
   line-height: 1.1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--color-yellow);
-  -webkit-text-stroke: 0.125em black; 
+  -webkit-text-stroke: 0.125em black;
   paint-order: stroke fill;
 }
 
@@ -753,7 +753,11 @@
 
 /* Default variant: single line (e.g. "Leaving Early?") */
 .modal--default .modal-title {
-  font-size: clamp(var(--font-size-md), 4.8vw, var(--font-size-2xl)); /* fallback */
+  font-size: clamp(
+    var(--font-size-md),
+    4.8vw,
+    var(--font-size-2xl)
+  ); /* fallback */
   font-size: clamp(var(--font-size-md), 7cqw, var(--font-size-2xl));
   white-space: nowrap;
 }
@@ -928,8 +932,12 @@
   height: 1.4rem;
   filter: brightness(0) invert(1);
 }
-.modal::backdrop { background: rgba(0, 0, 0, 0.5); }
-.modal { color: var(--color-primary); }
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+.modal {
+  color: var(--color-primary);
+}
 
 /* Size the popup to its text */
 .modal {
@@ -940,9 +948,15 @@
   overflow-wrap: break-word;
 }
 
-.modal--default .modal-title { white-space: normal; }
-.modal-actions { flex-wrap: wrap; }
-.modal-btn { flex: 1 1 auto; }
+.modal--default .modal-title {
+  white-space: normal;
+}
+.modal-actions {
+  flex-wrap: wrap;
+}
+.modal-btn {
+  flex: 1 1 auto;
+}
 
 .game-toast {
   position: fixed;
@@ -969,12 +983,18 @@
   object-fit: contain;
 }
 
-.game-toast--success { color: #2b6a12; }
+.game-toast--success {
+  color: #2b6a12;
+}
 .game-toast--left,
-.game-toast--error { color: #bf3b2b; }
+.game-toast--error {
+  color: #bf3b2b;
+}
 
 @media (max-width: 768px) {
-  .game-toast { top: 4.5rem; }
+  .game-toast {
+    top: 4.5rem;
+  }
 }
 
 /* Tall phones, e.g. iPhone 16 (393 x 852) */

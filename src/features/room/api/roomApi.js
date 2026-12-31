@@ -9,12 +9,20 @@ export const findRoom = (roomKey) =>
 export const getRoom = (roomId, signal) =>
   apiRequest(`/rooms/${encodeURIComponent(roomId)}/watch`, { signal });
 export const joinRoom = (roomId, playerId) =>
-  apiRequest(`/rooms/${encodeURIComponent(roomId)}/join`, { method: "POST", body: { playerId } });
+  apiRequest(`/rooms/${encodeURIComponent(roomId)}/join`, {
+    method: "POST",
+    body: { playerId },
+  });
 
-export const getScore = (roomId) => apiRequest(`/rooms/${encodeURIComponent(roomId)}/score`);
+export const getScore = (roomId) =>
+  apiRequest(`/rooms/${encodeURIComponent(roomId)}/score`);
 export const leaveRoom = (roomId, playerId) =>
-  apiRequest(`/rooms/${encodeURIComponent(roomId)}/leave`, { method: "POST", body: { playerId } });
+  apiRequest(`/rooms/${encodeURIComponent(roomId)}/leave`, {
+    method: "POST",
+    body: { playerId },
+  });
 export const requestRematch = (roomId, gameId, playerId) =>
   apiRequest(`/rooms/${encodeURIComponent(roomId)}/rematch`, {
-    method: "POST", body: { gameId, playerId },
+    method: "POST",
+    body: { gameId, playerId },
   });
