@@ -4,7 +4,6 @@ import { historyGame } from "../historyGame";
 import { readSession } from "../../../session/gameSession";
 
 const PAGE_SIZE = 10;
-const NO_PLAYER_MESSAGE = "Wala pang tusok, boss! — Play a game to see your game history";
 
 function currentPlayer() {
   const player = readSession().player;
@@ -13,26 +12,33 @@ function currentPlayer() {
 
 export default function useHistory() {
   const [mode, setMode] = useState("game");
-  const [selectedPlayer, setSelectedPlayer] = useState(null);
+  const [selectedPlayer, setSelectedPlayer] = useState(currentPlayer);
   const [selectedGame, setSelectedGame] = useState(null);
   const [page, setPage] = useState(1);
-  const [items, setItems] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [cache, setCache] = useState({});
+  const [last, setLast] = useState(null);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const [slow, setSlow] = useState(false);
+
+  const playerId = selectedPlayer?.id;
+  const group = mode === "player" ? "players" : `games:${playerId ?? ""}`;
+  const key = mode === "player" ? group : `${group}:${page}`;
+
+  // Use saved data, or keep the previous page on screen while the next one loads
+  const shown = cache[key] ?? (last?.group === group ? last : null);
+  const pending = !shown && !error;
 
   useEffect(() => {
     if (selectedGame) return;
     const controller = new AbortController();
     const { signal } = controller;
+
     async function load() {
-      setLoading(true);
       setError("");
-      setItems([]);
       try {
         let list = [];
-        let count = 0;
+        let total = 0;
         if (mode === "player") {
           const players = await api.getPlayerStats(signal);
           list = players.map((player) => ({
@@ -41,45 +47,67 @@ export default function useHistory() {
             games: player.games,
             wins: player.wins,
           }));
-          count = list.length;
-        } else if (selectedPlayer) {
-          const result = await api.getPlayerGames(selectedPlayer.id, page, signal);
+          total = list.length;
+        } else if (playerId) {
+          const result = await api.getPlayerGames(playerId, page, signal);
           list = result.games.map((game) => historyGame(game));
-          count = result.total;
+          total = result.total;
         }
-        if (!signal.aborted) {
-          setItems(list);
-          setTotal(count);
-        }
+        if (signal.aborted) return;
+        const entry = { group, page, list, total };
+        setCache((saved) => ({ ...saved, [key]: entry }));
+        setLast(entry);
       } catch (err) {
         if (!signal.aborted) setError(err.message);
-      } finally {
-        if (!signal.aborted) setLoading(false);
       }
     }
+
     load();
     return () => controller.abort();
-  }, [mode, selectedPlayer, selectedGame, page, refresh]);
+  }, [mode, playerId, page, group, key, selectedGame, refresh]);
+
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), 300);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [pending]);
 
   function changeMode(next) {
     setMode(next);
-    setSelectedPlayer(null);
+    setSelectedPlayer(currentPlayer());
     setSelectedGame(null);
     setPage(1);
   }
+
   function selectPlayer(player) {
     setSelectedPlayer(player);
     setMode("game");
     setPage(1);
   }
-  const serverPaged = mode === "game" && !!selectedPlayer;
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const emptyMessage = mode === "game" && !selectedPlayer ? NO_PLAYER_MESSAGE : "";
+
+  const list = shown?.list ?? [];
 
   return {
-    mode, changeMode, selectedPlayer, selectedGame, selectPlayer, page, pageCount, setPage,
-    items: serverPaged ? items : items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    loading, error, emptyMessage, retry: () => setRefresh((value) => value + 1),
-    openGame: setSelectedGame, backFromDetail: () => setSelectedGame(null),
+    mode,
+    changeMode,
+    selectedPlayer,
+    selectedGame,
+    selectPlayer,
+    page,
+    shownPage: mode === "player" ? page : (shown?.page ?? page),
+    pageCount: Math.max(1, Math.ceil((shown?.total ?? 0) / PAGE_SIZE)),
+    setPage,
+    items: mode === "player"
+      ? list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+      : list,
+    pending,
+    loading: pending && slow,
+    error,
+    retry: () => setRefresh((value) => value + 1),
+    openGame: setSelectedGame,
+    backFromDetail: () => setSelectedGame(null),
   };
 }

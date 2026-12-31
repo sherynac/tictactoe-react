@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { getGame, getReplay } from "../api/historyApi";
-import { historyGame } from "../historyGame";
+import { getReplay } from "../api/historyApi";
+import { toReplayMoves } from "../historyGame";
 
-export default function useHistoryDetail(gameId) {
+export default function useHistoryDetail(summary) {
+  const gameId = summary.id;
   const [game, setGame] = useState(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -10,12 +11,12 @@ export default function useHistoryDetail(gameId) {
     const controller = new AbortController();
     setGame(null);
     setError("");
-    Promise.all([getGame(gameId, controller.signal), getReplay(gameId, controller.signal)])
-      .then(([info, replay]) => {
-        if (!controller.signal.aborted) setGame(historyGame(info, replay.moves));
+    getReplay(gameId, controller.signal)
+      .then((replay) => {
+        if (!controller.signal.aborted) setGame({ ...summary, moves: toReplayMoves(replay.moves) });
       })
       .catch((err) => { if (!controller.signal.aborted) setError(err.message); });
     return () => controller.abort();
-  }, [gameId, attempt]);
+  }, [gameId, summary, attempt]);
   return { game, error, retry: () => setAttempt((value) => value + 1) };
 }

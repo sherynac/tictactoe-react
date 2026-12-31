@@ -4,7 +4,7 @@ import GameResultSummary from "../components/GameResultSummary";
 import useHistoryDetail from "../hooks/useHistoryDetail";
 
 export default function HistoryDetail({ game: selected, onBack }) {
-  const { game, error, retry } = useHistoryDetail(selected.id);
+  const { game, error, retry } = useHistoryDetail(selected);
   return (
     <section className="history">
       <div className="history-card">

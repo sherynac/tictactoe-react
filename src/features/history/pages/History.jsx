@@ -46,7 +46,7 @@ export default function History({ onBack }) {
             <p className="history-status" role="status">
               Loading history…
             </p>
-          ) : history.error ? (
+          ) : history.pending ? null : history.error ? (
             <p className="history-status" role="alert">
               {history.error}{" "}
               <button className="history-open" onClick={history.retry}>
@@ -74,10 +74,10 @@ export default function History({ onBack }) {
             <GameHistoryList
               games={history.items}
               onSelect={history.openGame}
-              offset={(history.page - 1) * 10}
+              offset={(history.shownPage - 1) * 10}
             />
           )}
-          {!history.loading && !history.error && (
+          {!history.pending && !history.error && (
             <Pagination
               page={history.page}
               pageCount={history.pageCount}
