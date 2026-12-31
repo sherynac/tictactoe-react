@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { leaveRoom, requestRematch } from "../../room/api/roomApi";
 
 export default function useRoundActions(room) {
@@ -6,7 +6,6 @@ export default function useRoundActions(room) {
   const [message, setMessage] = useState("");
   const [requested, setRequested] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const leavingRef = useRef(false); // blocks repeat clicks immediately, before any re-render
   useEffect(() => {
     setRequested(false);
     setMessage("");
@@ -31,8 +30,7 @@ export default function useRoundActions(room) {
   }
   async function closeRoom() {
     if (!room.playerId || room.role === "spectator") return true;
-    if (leavingRef.current) return false;
-    leavingRef.current = true;
+    if (leaving) return false;
     setLeaving(true);
     setMessage("");
     try {
@@ -41,7 +39,6 @@ export default function useRoundActions(room) {
     } catch (err) {
       if (err.status === 409) return true;
       setMessage(err.message);
-      leavingRef.current = false; // allow a retry
       setLeaving(false);
       return false;
     }

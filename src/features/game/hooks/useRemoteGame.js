@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import useRoomSubscription from "../../../api/useRoomSubscription";
 import { updateSession, readSession } from "../../../session/gameSession";
 import { getRoom } from "../../room/api/roomApi";
@@ -42,18 +42,8 @@ export default function useRemoteGame(room) {
   const [showResult, setShowResult] = useState(false);
   const [rematchEvent, setRematchEvent] = useState(null);
   const [leftPlayerId, setLeftPlayerId] = useState(null);
-  const sendingRef = useRef(false);
-  const active = useRef(true);
-
-  useEffect(() => {
-    active.current = true;
-    return () => {
-      active.current = false;
-    };
-  }, []);
-
   function applyGame(info) {
-    if (!info?.gameId || !active.current) return;
+    if (!info?.gameId) return;
     const timestamp = new Date().toISOString();
     setSnapshot((previous) => {
       if (previous.info?.gameId !== info.gameId) return initialSnapshot(info);
@@ -86,7 +76,7 @@ export default function useRemoteGame(room) {
       const data = await getRoom(room.roomId);
       applyGame(data.game);
     } catch (err) {
-      if (active.current) setError(err.message);
+      setError(err.message);
     }
   }
 
@@ -100,6 +90,7 @@ export default function useRemoteGame(room) {
     }
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refresh only depends on the room
   }, [gameId, gameStatus, room.roomId, room.role]);
   const connected = useRoomSubscription(room.roomId, {
     onGame: applyGame,
@@ -186,8 +177,7 @@ export default function useRemoteGame(room) {
     snapshot.info?.nextSymbol !== room.symbol;
 
   async function playCell(index) {
-    if (locked || sendingRef.current || board[index] !== null) return;
-    sendingRef.current = true;
+    if (locked || board[index] !== null) return;
     setSending(true);
     setError("");
     try {
@@ -199,10 +189,9 @@ export default function useRemoteGame(room) {
       );
       applyGame(info);
     } catch (err) {
-      if (active.current) setError(err.message);
+      setError(err.message);
     } finally {
-      sendingRef.current = false;
-      if (active.current) setSending(false);
+      setSending(false);
     }
   }
 
@@ -211,34 +200,29 @@ export default function useRemoteGame(room) {
       room.role === "spectator" ||
       !room.playerId ||
       completed ||
-      sendingRef.current
+      sending ||
+      ending
     )
       return false;
-    sendingRef.current = true;
     setEnding(true);
     setError("");
     try {
       const response = await endGame(info.gameId, room.playerId);
-      if (active.current) {
-        setSnapshot((previous) =>
-          previous.info.gameId === response.gameId
-            ? {
-                ...previous,
-                info: { ...previous.info, ...response, nextSymbol: null },
-              }
-            : previous,
-        );
-      }
+      setSnapshot((previous) =>
+        previous.info.gameId === response.gameId
+          ? {
+              ...previous,
+              info: { ...previous.info, ...response, nextSymbol: null },
+            }
+          : previous,
+      );
       return true;
     } catch (err) {
-      if (active.current) {
-        setError(err.message);
-        if (err.status === 409) refresh();
-      }
+      setError(err.message);
+      if (err.status === 409) refresh();
       return false;
     } finally {
-      sendingRef.current = false;
-      if (active.current) setEnding(false);
+      setEnding(false);
     }
   }
 

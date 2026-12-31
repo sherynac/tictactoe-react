@@ -11,7 +11,7 @@ export default function Menu({
     { label: "Join Room", onClick: onJoin },
     { label: "Watch Room", onClick: onWatch },
     { label: "Instructions", onClick: onInstructions },
-    { label: "Game History", onClick: onHistory },
+    { label: "History", onClick: onHistory },
   ];
 
   return (

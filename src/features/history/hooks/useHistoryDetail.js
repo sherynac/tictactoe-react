@@ -14,7 +14,7 @@ export default function useHistoryDetail(summary) {
     getReplay(gameId, controller.signal)
       .then((replay) => {
         if (!controller.signal.aborted) {
-          const moves = toReplayMoves(replay.moves);
+          const moves = toReplayMoves(Array.isArray(replay) ? replay : replay.moves);
           const finishedAt =
             summary.finishedAt ??
             (summary.finished ? moves.at(-1)?.datesave : undefined);

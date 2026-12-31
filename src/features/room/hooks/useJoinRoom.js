@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import usePlayerName from "./usePlayerName";
 
 export default function useJoinRoom(onSubmit, includeName = true) {
@@ -6,7 +6,6 @@ export default function useJoinRoom(onSubmit, includeName = true) {
   const [roomKey, setRoomKey] = useState("");
   const [error, setError] = useState("");
   const [nameError, setNameError] = useState("");
-  const codeRef = useRef(null);
   function changeCode(event) {
     setRoomKey(event.target.value.toUpperCase());
     setError("");
@@ -23,7 +22,7 @@ export default function useJoinRoom(onSubmit, includeName = true) {
     }
     if (!roomKey.trim()) {
       setError("Enter a room code.");
-      codeRef.current?.focus();
+      document.getElementById("lobby-code")?.focus();
       return;
     }
     const details = { roomKey: roomKey.trim() };
@@ -37,7 +36,6 @@ export default function useJoinRoom(onSubmit, includeName = true) {
     roomKey,
     changeCode,
     error,
-    codeRef,
     submit,
   };
 }

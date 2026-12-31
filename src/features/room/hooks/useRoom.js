@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import useRoomSubscription from "../../../api/useRoomSubscription";
 import { readSession, updateSession } from "../../../session/gameSession";
 import * as roomApi from "../api/roomApi";
@@ -13,9 +13,7 @@ export default function useRoom(onSuccess, mode) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorField, setErrorField] = useState("");
-  const started = useRef(false);
   const [leaving, setLeaving] = useState(false);
-  const leavingRef = useRef(false);
 
   const blame = (field, request) =>
     request.catch((err) => {
@@ -37,8 +35,6 @@ export default function useRoom(onSuccess, mode) {
   }
 
   function enterGame(nextRoom) {
-    if (started.current) return;
-    started.current = true;
     updateSession({ room: nextRoom });
     onSuccess?.(nextRoom);
   }
@@ -113,8 +109,7 @@ export default function useRoom(onSuccess, mode) {
       onBack();
       return;
     }
-    if (leavingRef.current) return;
-    leavingRef.current = true;
+    if (leaving) return;
     setLeaving(true);
     clearError();
     try {
@@ -122,7 +117,6 @@ export default function useRoom(onSuccess, mode) {
       onBack();
     } catch (err) {
       setError(err.message);
-      leavingRef.current = false;
       setLeaving(false);
     }
   }

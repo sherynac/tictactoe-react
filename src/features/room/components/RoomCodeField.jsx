@@ -6,9 +6,8 @@ export default function RoomCodeField({
   onChange,
   readOnly = false,
   error = "",
-  inputRef: externalRef,
 }) {
-  const { inputRef, copied, copyCode } = useRoomCodeField(value, externalRef);
+  const { copied, copyCode } = useRoomCodeField(value);
 
   return (
     <>
@@ -19,7 +18,6 @@ export default function RoomCodeField({
         className={`lobby-code-wrap${readOnly ? " lobby-code-wrap--copyable" : ""}${copied ? " lobby-code-wrap--copied" : ""}`}
       >
         <input
-          ref={inputRef}
           className={`lobby-input${error ? " lobby-input--invalid" : ""}${copied ? " lobby-input--copied" : ""}`}
           id="lobby-code"
           value={value}

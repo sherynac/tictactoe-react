@@ -12,7 +12,7 @@ export default function WatchRoom({
   clearError,
   loading,
 }) {
-  const { roomKey, changeCode, error, codeRef, submit } = useJoinRoom(
+  const { roomKey, changeCode, error, submit } = useJoinRoom(
     onSubmit,
     false,
   );
@@ -30,7 +30,6 @@ export default function WatchRoom({
                 clearError();
                 changeCode(event);
               }}
-              inputRef={codeRef}
             />
           </PlayerIdentity>
           {requestError && !errorField && (

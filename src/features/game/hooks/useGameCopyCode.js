@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function useGameCopyCode() {
   const [message, setMessage] = useState("");
-  const timer = useRef(null);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(""), 1500);
+    return () => clearTimeout(timer);
+  }, [message]);
 
   async function copyCode(code) {
     try {
@@ -12,8 +15,6 @@ export default function useGameCopyCode() {
     } catch {
       setMessage("Could not copy the room code.");
     }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMessage(""), 1500);
   }
   return { message, copyCode };
 }

@@ -1,3 +1,5 @@
+
+
 # Tic-Tac-Toe (React)
 
 A two-player online tic-tac-toe game with a Filipino street food theme: isaw versus kwek-kwek. The frontend is built with React and Vite, and connects to a Spring Boot backend through REST and WebSocket (STOMP).
@@ -65,7 +67,7 @@ npm run dev
 
 ## Project structure
 
-```
+```text
 src/
 ├── api/          REST request helper and WebSocket subscription
 ├── assets/       Images, GIFs and fonts
@@ -87,26 +89,27 @@ All REST paths start with `/api/v1`.
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/players` | Create a player |
-| GET | `/players` | Player statistics |
-| GET | `/players/{playerId}/games?page=` | A player's games |
+| GET | `/players` | Retrieve player statistics |
+| GET | `/players/{playerId}/games?page=` | Retrieve a player's game history |
 | POST | `/rooms` | Create a room |
 | GET | `/rooms?roomKey=` | Find a room by code |
-| GET | `/rooms/{roomId}/watch` | Get the room and current game |
+| GET | `/rooms/{roomId}/watch` | Retrieve room information and the current game for watching |
 | POST | `/rooms/{roomId}/join` | Join a room |
 | POST | `/rooms/{roomId}/leave` | Leave a room |
-| GET | `/rooms/{roomId}/score` | Room score |
+| GET | `/rooms/{roomId}/score` | Retrieve the room scoreboard |
 | POST | `/rooms/{roomId}/rematch` | Request or accept a rematch |
-| POST | `/games/{gameId}/moves` | Make a move |
-| POST | `/games/{gameId}/end` | Forfeit a game |
-| GET | `/games/{gameId}/replay` | Get a game replay |
+| POST | `/games/{gameId}/save` | Save a player's move |
+| POST | `/games/{gameId}/end` | End or forfeit a game |
+| GET | `/games/{gameId}` | Retrieve a game's move-by-move replay |
 
 ### WebSocket topics
 
-Connect at `/ws` using STOMP.
+Connect to `/ws` using STOMP.
 
 | Topic | Updates |
 |---|---|
-| `/topic/rooms/{roomId}` | Game state |
+| `/topic/rooms/{roomId}` | Game state and game lifecycle updates |
 | `/topic/rooms/{roomId}/rematch` | Rematch requests |
-| `/topic/rooms/{roomId}/presence` | Players leaving |
+| `/topic/rooms/{roomId}/presence` | Player presence and leave notifications |
 | `/topic/rooms/{roomId}/errors` | Errors such as rejected moves |
+

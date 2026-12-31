@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 
 export default function ActionModal({
   title,
@@ -7,15 +7,15 @@ export default function ActionModal({
   onDismiss,
   actions = [],
 }) {
-  const dialogRef = useRef(null);
+  const [dialog, setDialog] = useState(null);
   useEffect(() => {
-    const dialog = dialogRef.current;
+    if (!dialog) return;
     dialog.showModal();
     return () => dialog.close();
-  }, []);
+  }, [dialog]);
   return (
     <dialog
-      ref={dialogRef}
+      ref={setDialog}
       className={`modal modal--${variant}`}
       aria-labelledby="action-modal-title"
       onCancel={(event) => {

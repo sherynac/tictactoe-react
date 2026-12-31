@@ -5,4 +5,4 @@ export const getPlayerStats = (signal) => apiRequest("/players", { signal });
 export const getPlayerGames = (playerId, page, signal) =>
   apiRequest(`/players/${id(playerId)}/games?page=${page}`, { signal });
 export const getReplay = (gameId, signal) =>
-  apiRequest(`/games/${id(gameId)}/replay`, { signal });
+  apiRequest(`/games/${id(gameId)}`, { signal });

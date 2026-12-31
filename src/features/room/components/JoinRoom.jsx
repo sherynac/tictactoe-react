@@ -20,7 +20,6 @@ export default function JoinRoom({
     roomKey,
     changeCode,
     error,
-    codeRef,
     submit,
   } = useJoinRoom(onSubmit);
   return (
@@ -44,7 +43,6 @@ export default function JoinRoom({
                 clearError();
                 changeCode(event);
               }}
-              inputRef={codeRef}
             />
           </PlayerIdentity>
           {requestError && !errorField && (

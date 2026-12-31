@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function useRoomCodeField(value, externalRef) {
-  const internalRef = useRef(null);
-  const inputRef = externalRef ?? internalRef;
+export default function useRoomCodeField(value) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -14,8 +12,8 @@ export default function useRoomCodeField(value, externalRef) {
       await navigator.clipboard.writeText(value);
       setCopied(true);
     } catch {
-      inputRef.current?.select();
+      document.getElementById("lobby-code")?.select();
     }
   }
-  return { inputRef, copied, copyCode };
+  return { copied, copyCode };
 }

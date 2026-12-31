@@ -1,10 +1,10 @@
 export const toReplayMoves = (moves = []) =>
   [...moves]
-    .sort((a, b) => a.moveNumber - b.moveNumber)
+    .sort((a, b) => new Date(a.savedAt ?? a.datesave) - new Date(b.savedAt ?? b.datesave))
     .map((move) => ({
       index: move.location,
       player: move.symbol === "O" ? 1 : 0,
-      datesave: move.savedAt,
+      datesave: move.savedAt ?? move.datesave,
     }));
 
 export function historyGame(info, moves = []) {

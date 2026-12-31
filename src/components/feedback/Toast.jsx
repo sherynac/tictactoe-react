@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "react";
 import spectateIcon from "../../assets/img/spectate-toast.png";
 import linkIcon from "../../assets/img/link-toast.png";
 import leftIcon from "../../assets/img/left-toast.png";
@@ -12,15 +11,13 @@ const icons = {
 };
 
 export default function Toast({ message, variant = "error" }) {
-  const ref = useRef(null);
-  const visible = !!message;
-  useEffect(() => {
-    if (visible) ref.current?.showPopover();
-  }, [visible]);
-  if (!visible) return null;
+  if (!message) return null;
+  function show(node) {
+    if (node && !node.matches(":popover-open")) node.showPopover();
+  }
   return (
     <div
-      ref={ref}
+      ref={show}
       popover="manual"
       className={`game-toast game-toast--${variant}`}
       role="status"
