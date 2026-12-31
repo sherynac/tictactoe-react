@@ -932,14 +932,34 @@
 .modal { color: var(--color-primary); }
 .game-toast {
   position: fixed;
-  bottom: 1rem;
-  left: 50%;
+  inset: 1.5rem auto auto 50%;
+  margin: 0;
   transform: translateX(-50%);
   z-index: 110;
-  padding: 0.75rem 1rem;
-  background: var(--color-toast-info);
-  color: var(--color-primary);
-  border-radius: var(--highlight-border-radius);
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  width: min(22rem, calc(100% - 2rem));
+  min-height: 3.5rem;
+  padding: 0.25rem 0.5rem;
+  background: #ffe9a8;
+  color: #14548a;
+  border: 3px solid currentColor;
+  border-radius: 0.75rem;
   text-align: center;
+}
+
+.game-toast-icon {
+  width: 3rem;
+  height: 2.5rem;
+  object-fit: contain;
+}
+
+.game-toast--success { color: #2b6a12; }
+.game-toast--left,
+.game-toast--error { color: #bf3b2b; }
+
+@media (max-width: 48rem) {
+  .game-toast { top: 4.5rem; }
 }
 

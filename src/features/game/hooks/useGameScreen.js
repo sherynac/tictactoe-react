@@ -54,7 +54,8 @@ export default function useGameScreen({ room, onBack, isSpectator }) {
 
   return {
     game,
-    message: actions.message || message || scoreError,
+    message,
+    notice: actions.message || scoreError,
     copyCode,
     confirmExit,
     setConfirmExit,
