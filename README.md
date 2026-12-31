@@ -1,5 +1,3 @@
-
-
 # Tic-Tac-Toe (React)
 
 A two-player online tic-tac-toe game with a Filipino street food theme: isaw versus kwek-kwek. The frontend is built with React and Vite, and connects to a Spring Boot backend through REST and WebSocket (STOMP).
@@ -98,7 +96,7 @@ All REST paths start with `/api/v1`.
 | POST | `/rooms/{roomId}/leave` | Leave a room |
 | GET | `/rooms/{roomId}/score` | Retrieve the room scoreboard |
 | POST | `/rooms/{roomId}/rematch` | Request or accept a rematch |
-| POST | `/games/{gameId}/save` | Save a player's move |
+| POST | `/games/save` | Save a player's move |
 | POST | `/games/{gameId}/end` | End or forfeit a game |
 | GET | `/games/{gameId}` | Retrieve a game's move-by-move replay |
 
@@ -112,4 +110,3 @@ Connect to `/ws` using STOMP.
 | `/topic/rooms/{roomId}/rematch` | Rematch requests |
 | `/topic/rooms/{roomId}/presence` | Player presence and leave notifications |
 | `/topic/rooms/{roomId}/errors` | Errors such as rejected moves |
-

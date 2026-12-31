@@ -1,13 +1,13 @@
 import { apiRequest } from "../../../api/apiRequest";
 
 export const saveMove = (gameId, playerId, symbol, location) =>
-  apiRequest(`/games/${encodeURIComponent(gameId)}/save`, {
+  apiRequest("/games/save", {
     method: "POST",
-    body: { playerId, symbol, location },
+    body: { gameId, playerId, symbol, location },
   });
 
 export const endGame = (gameId, playerId) =>
-  apiRequest(`/games/${encodeURIComponent(gameId)}/end`, {
+  apiRequest("/games/end", {
     method: "POST",
-    body: { playerId },
+    body: { gameId, playerId },
   });
