@@ -10,13 +10,26 @@ export default function useRoom(onSuccess, mode) {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorField, setErrorField] = useState("");
   const started = useRef(false);
-  const connectedRoom = useRef(room?.roomId ?? null);
+
+  // Marks a rejected request (4xx) with the field that caused it
+  const blame = (field, request) =>
+    request.catch((err) => {
+      if (err.status >= 400 && err.status < 500) err.field = field;
+      throw err;
+    });
+
+  function clearError() {
+    setError("");
+    setErrorField("");
+  }
+
 
   async function ensurePlayer(name) {
     const saved = readSession().player;
     if (saved?.playerName?.toLowerCase() === name.toLowerCase()) return saved;
-    const player = await roomApi.createPlayer(name);
+    const player = await blame("name", roomApi.createPlayer(name));
     updateSession({ player });
     return player;
   }
@@ -31,9 +44,12 @@ export default function useRoom(onSuccess, mode) {
   async function run(task) {
     if (loading) return;
     setLoading(true);
-    setError("");
+    clearError();
     try { await task(); }
-    catch (err) { setError(err.message); }
+    catch (err) {
+      setError(err.message);
+      setErrorField(err.field ?? "");
+    }
     finally { setLoading(false); }
   }
 
@@ -41,7 +57,7 @@ export default function useRoom(onSuccess, mode) {
     return run(async () => {
       const player = await ensurePlayer(name);
       const data = await roomApi.createRoom(player.playerId);
-      const nextRoom = { ...data, name: player.playerName, playerId: player.playerId, symbol: data.hostSymbol, role: "player" };
+      const nextRoom = { ...data, name: player.playerName, playerId: player.playerId, symbol: data.hostSymbol ?? "X", role: "player" };
       updateSession({ room: nextRoom });
       setRoom(nextRoom);
     });
@@ -50,14 +66,17 @@ export default function useRoom(onSuccess, mode) {
   function joinRoom({ roomKey, name }) {
     return run(async () => {
       const player = await ensurePlayer(name);
-      const data = await roomApi.joinRoom(roomKey, player.playerId);
-      enterGame({ ...data, roomKey, name: player.playerName, playerId: player.playerId, symbol: data.playerSymbol, role: "player" });
+      const { roomId } = await blame("code", roomApi.findRoom(roomKey));
+      const data = await blame("code", roomApi.joinRoom(roomId, player.playerId));
+      enterGame({ ...data, roomKey, name: player.playerName, playerId: player.playerId, symbol: data.playerSymbol ?? "O", role: "player" });
     });
   }
 
   function watchRoom({ roomKey }) {
     return run(async () => {
-      const data = await roomApi.watchRoom(roomKey);
+      const { roomId } = await blame("code", roomApi.findRoom(roomKey));
+      const data = await blame("code", roomApi.getRoom(roomId));
+      if (!data.game) throw Object.assign(new Error("This game has not started yet."), { field: "code" });
       enterGame({ ...data, roomKey, role: "spectator" });
     });
   }
@@ -66,24 +85,18 @@ export default function useRoom(onSuccess, mode) {
     if (room) enterGame({ ...room, game });
   }
 
-  async function refreshWaiting() {
-    if (!room) return;
+  async function closeWaitingRoom(onBack) {
+    if (!room?.playerId) { onBack(); return; }
     try {
-      const data = await roomApi.watchRoom(room.roomKey);
-      if (data.game) handleStarted(data.game);
+      await roomApi.leaveRoom(room.roomId, room.playerId);
+      onBack();
     } catch (err) {
-      // A waiting room cannot be watched until the guest joins.
-      if (err.status !== 409) setError(err.message);
+      setError(err.message);
     }
   }
 
   const connected = useRoomSubscription(room?.roomId, {
     onGame: handleStarted,
-    onConnected: () => {
-      // A newly created room is waiting. Only check for missed events on reconnect.
-      if (connectedRoom.current === room?.roomId) refreshWaiting();
-      connectedRoom.current = room?.roomId;
-    },
   });
-  return { room, createRoom, joinRoom, watchRoom, error, loading, connected };
+  return { room, createRoom, joinRoom, watchRoom, error, errorField, clearError, loading, connected, closeWaitingRoom };
 }

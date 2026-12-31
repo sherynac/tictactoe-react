@@ -3,7 +3,7 @@ import PlayerResultCard from "./PlayerResultCard";
 export default function GameResultSummary({ game }) {
   const unfinished = game.finished === false;
   const draw = !unfinished && game.winner === null;
-  const date = new Date(game.finishedAt);
+  const date = new Date(game.finishedAt ?? NaN);
   const formatted = Number.isNaN(date.getTime()) ? "Unknown date" :
     new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
   return (
