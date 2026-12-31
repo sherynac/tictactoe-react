@@ -3,13 +3,13 @@ import HomeScreen from "./features/home/HomeScreen";
 import RoomScreen from "./features/room/RoomScreen";
 import GameScreen from "./features/game/GameScreen";
 import History from "./features/history/pages/History";
-import useHistoryRecords from "./features/history/hooks/useHistoryRecords";
+
 import { readSession, updateSession } from "./session/gameSession";
 
 function App() {
   const [gameRoom, setGameRoom] = useState(() => readSession().room ?? null);
   const [screen, setScreen] = useState(() => gameRoom?.game ? "game" : gameRoom?.roomId ? "host" : "home");
-  const { games, saveGame } = useHistoryRecords();
+
 
   function goHome() {
     updateSession({ room: null });
@@ -30,10 +30,10 @@ function App() {
   }
   if (screen === "game" && gameRoom?.game) {
     return <GameScreen room={gameRoom} isSpectator={gameRoom.role === "spectator"}
-      onGameComplete={saveGame} onBack={goHome} />;
+      onBack={goHome} />;
   }
   if (screen === "history") {
-    return <History games={games} sessionPlayerId={readSession().player?.playerId ?? null} onBack={goHome} />;
+    return <History onBack={goHome} />;
   }
   return null;
 }

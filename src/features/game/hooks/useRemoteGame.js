@@ -1,38 +1,55 @@
 import { useEffect, useRef, useState } from "react";
 import useRoomSubscription from "../../../api/useRoomSubscription";
 import { updateSession, readSession } from "../../../session/gameSession";
-import { watchRoom } from "../../room/api/roomApi";
+import { getRoom } from "../../room/api/roomApi";
 import { endGame, saveMove } from "../api/gameApi";
 
 const LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6],
-  [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
 ];
 
 function toBoard(cells = []) {
-  return Array.from({ length: 9 }, (_, i) => cells[i] === "X" ? 0 : cells[i] === "O" ? 1 : null);
+  return Array.from({ length: 9 }, (_, i) =>
+    cells[i] === "X" ? 0 : cells[i] === "O" ? 1 : null,
+  );
 }
 
 function initialSnapshot(info, savedMoves = null, savedCanRecord = false) {
   const board = toBoard(info?.board);
   return {
-    info, moves: savedMoves ?? [],
-    canRecord: savedMoves ? savedCanRecord : board.every((cell) => cell === null),
+    info,
+    moves: savedMoves ?? [],
+    canRecord: savedMoves
+      ? savedCanRecord
+      : board.every((cell) => cell === null),
   };
 }
 
 export default function useRemoteGame(room) {
-  const [snapshot, setSnapshot] = useState(() => initialSnapshot(room.game, room.observedMoves, room.canRecord));
+  const [snapshot, setSnapshot] = useState(() =>
+    initialSnapshot(room.game, room.observedMoves, room.canRecord),
+  );
   const [sending, setSending] = useState(false);
   const [ending, setEnding] = useState(false);
   const [error, setError] = useState("");
   const [showResult, setShowResult] = useState(false);
+  const [rematchEvent, setRematchEvent] = useState(null);
+  const [leftPlayerId, setLeftPlayerId] = useState(null);
   const sendingRef = useRef(false);
   const active = useRef(true);
 
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
+    return () => {
+      active.current = false;
+    };
   }, []);
 
   function applyGame(info) {
@@ -45,9 +62,16 @@ export default function useRemoteGame(room) {
       const beforeCount = before.filter((cell) => cell !== null).length;
       const afterCount = after.filter((cell) => cell !== null).length;
       if (afterCount < beforeCount) return previous;
-      if (previous.info.status !== "IN_PROGRESS" && info.status === "IN_PROGRESS") return previous;
+      if (
+        previous.info.status !== "IN_PROGRESS" &&
+        info.status === "IN_PROGRESS"
+      )
+        return previous;
       const added = after.flatMap((player, index) =>
-        before[index] === null && player !== null ? [{ index, player, datesave: timestamp }] : []);
+        before[index] === null && player !== null
+          ? [{ index, player, datesave: timestamp }]
+          : [],
+      );
       return {
         info,
         moves: [...previous.moves, ...added],
@@ -57,28 +81,54 @@ export default function useRemoteGame(room) {
   }
 
   async function refresh() {
+    if (room.role !== "spectator") return;
     try {
-      const data = await watchRoom(room.roomKey);
+      const data = await getRoom(room.roomId);
       applyGame(data.game);
     } catch (err) {
       if (active.current) setError(err.message);
     }
   }
 
+  // Catch up once when a spectator returns to the tab.
+  const gameId = snapshot.info?.gameId;
+  const gameStatus = snapshot.info?.status;
+  useEffect(() => {
+    if (room.role !== "spectator" || !gameId || gameStatus !== "IN_PROGRESS")
+      return;
+    function onVisible() {
+      if (document.visibilityState === "visible") refresh();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [gameId, gameStatus, room.roomId, room.role]);
   const connected = useRoomSubscription(room.roomId, {
     onGame: applyGame,
+    onRematch: setRematchEvent,
+    onPresence: (event) => {
+      if (event.type === "PLAYER_LEFT" && event.playerId !== room.playerId)
+        setLeftPlayerId(event.playerId);
+    },
     onConnected: refresh,
     onError: (event) => {
-      if (!event.playerId || event.playerId === room.playerId) setError(event.message || "Move rejected.");
+      if (!event.playerId || event.playerId === room.playerId)
+        setError(event.message || "Move rejected.");
     },
   });
 
   useEffect(() => {
-    if (!snapshot.info || room.role === "spectator" && !readSession().room) return;
+    if (!snapshot.info || (room.role === "spectator" && !readSession().room))
+      return;
     const saved = readSession().room;
-    if (saved?.roomId === room.roomId) updateSession({
-      room: { ...saved, game: snapshot.info, observedMoves: snapshot.moves, canRecord: snapshot.canRecord },
-    });
+    if (saved?.roomId === room.roomId)
+      updateSession({
+        room: {
+          ...saved,
+          game: snapshot.info,
+          observedMoves: snapshot.moves,
+          canRecord: snapshot.canRecord,
+        },
+      });
   }, [snapshot, room.roomId, room.role]);
 
   useEffect(() => {
@@ -97,22 +147,44 @@ export default function useRemoteGame(room) {
   }, [error]);
 
   const board = toBoard(snapshot.info?.board);
-  const line = LINES.find(([a, b, c]) => board[a] !== null && board[a] === board[b] && board[a] === board[c]);
+  const line = LINES.find(
+    ([a, b, c]) =>
+      board[a] !== null && board[a] === board[b] && board[a] === board[c],
+  );
   const abandoned = snapshot.info?.status === "ABANDONED";
   const completed = snapshot.info?.status === "COMPLETED" || abandoned;
   const info = snapshot.info;
   const players = [
-    { id: info?.hostPlayerId, name: info?.hostPlayerName || (room.symbol === "X" ? room.name : "Player X") },
-    { id: info?.guestPlayerId, name: info?.guestPlayerName || (room.symbol === "O" ? room.name : "Player O") },
+    {
+      id: info?.hostPlayerId,
+      name:
+        info?.hostPlayerName || (room.symbol === "X" ? room.name : "Player X"),
+    },
+    {
+      id: info?.guestPlayerId,
+      name:
+        info?.guestPlayerName || (room.symbol === "O" ? room.name : "Player O"),
+    },
   ];
   const winnerIndex = info?.winnerId
     ? players.findIndex((player) => player.id === info.winnerId)
-    : line ? board[line[0]] : null;
+    : line
+      ? board[line[0]]
+      : null;
   const winner = winnerIndex === -1 ? null : winnerIndex;
   const turn = snapshot.info?.nextSymbol === "O" ? 1 : 0;
   const result = completed ? { winner, line: line ?? null, abandoned } : null;
-  const points = completed && winner !== null ? [winner === 0 ? 1 : 0, winner === 1 ? 1 : 0] : [0, 0];
-  const locked = sending || ending || !connected || room.role === "spectator" || completed || snapshot.info?.nextSymbol !== room.symbol;
+  const points =
+    completed && winner !== null
+      ? [winner === 0 ? 1 : 0, winner === 1 ? 1 : 0]
+      : [0, 0];
+  const locked =
+    sending ||
+    ending ||
+    !connected ||
+    room.role === "spectator" ||
+    completed ||
+    snapshot.info?.nextSymbol !== room.symbol;
 
   async function playCell(index) {
     if (locked || sendingRef.current || board[index] !== null) return;
@@ -120,7 +192,12 @@ export default function useRemoteGame(room) {
     setSending(true);
     setError("");
     try {
-      const info = await saveMove(snapshot.info.gameId, room.playerId, room.symbol, index);
+      const info = await saveMove(
+        snapshot.info.gameId,
+        room.playerId,
+        room.symbol,
+        index,
+      );
       applyGame(info);
     } catch (err) {
       if (active.current) setError(err.message);
@@ -131,16 +208,27 @@ export default function useRemoteGame(room) {
   }
 
   async function forfeit() {
-    if (room.role === "spectator" || !room.playerId || completed || sendingRef.current) return false;
+    if (
+      room.role === "spectator" ||
+      !room.playerId ||
+      completed ||
+      sendingRef.current
+    )
+      return false;
     sendingRef.current = true;
     setEnding(true);
     setError("");
     try {
       const response = await endGame(info.gameId, room.playerId);
       if (active.current) {
-        setSnapshot((previous) => previous.info.gameId === response.gameId
-          ? { ...previous, info: { ...previous.info, ...response, nextSymbol: null } }
-          : previous);
+        setSnapshot((previous) =>
+          previous.info.gameId === response.gameId
+            ? {
+                ...previous,
+                info: { ...previous.info, ...response, nextSymbol: null },
+              }
+            : previous,
+        );
       }
       return true;
     } catch (err) {
@@ -155,10 +243,32 @@ export default function useRemoteGame(room) {
     }
   }
 
+  const leftPlayer = leftPlayerId
+    ? (players.find((player) => player.id === leftPlayerId)?.name ??
+      "The other player")
+    : null;
+
   return {
-    board, players, turn, points, draws: completed && winner === null ? 1 : 0, result, showResult, playCell,
-    forfeit, ending, endedAt: info?.endedAt,
-    moves: snapshot.moves, roundId: snapshot.info?.gameId, canRecord: snapshot.canRecord,
-    locked, connected, error,
+    leftPlayer,
+    board,
+    players,
+    turn,
+    points,
+    draws: completed && winner === null ? 1 : 0,
+    result,
+    showResult,
+    playCell,
+    forfeit,
+    ending,
+    endedAt: info?.endedAt,
+    moves: snapshot.moves,
+    roundId: snapshot.info?.gameId,
+    canRecord: snapshot.canRecord,
+    locked,
+    connected,
+    error,
+    applyGame,
+    rematchEvent,
+    status: info?.status,
   };
 }

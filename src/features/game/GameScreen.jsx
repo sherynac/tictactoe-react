@@ -15,7 +15,7 @@ export default function GameScreen({
   onBack, onGameComplete, isSpectator = false,
 }) {
   const { game, message, notice, copyCode, confirmExit, setConfirmExit, confirmForfeit, winner, turnText,
-    leaveGame, requestExit, resultTitle, rematch, rematchBusy, rematchRequested, score, actionMessage } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
+    leaveGame, requestExit, resultTitle, rematch, rematchBusy, rematchRequested, score, actionMessage, leaving } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
   const players = game.players;
   const abandoned = game.result?.abandoned;
 
@@ -31,11 +31,12 @@ export default function GameScreen({
     ...(!isSpectator && !abandoned && !game.leftPlayer ? [{
       label: rematchRequested ? "Waiting…" : "Rematch",      onClick: rematch,
       primary: true,
-      disabled: rematchBusy || rematchRequested,
+      disabled: leaving || rematchBusy || rematchRequested,
     }] : []),
     {
-      label: abandoned ? "Back to lobby" : "Leave",
+      label: leaving ? "Leaving…" : abandoned ? "Back to lobby" : "Leave",
       onClick: leaveGame,
+      disabled: leaving,
       primary: !!abandoned || !!game.leftPlayer,
     },
   ];
@@ -54,7 +55,7 @@ export default function GameScreen({
   return (
     <main className="game">
       <div className="game-topbar">
-        <BackButton className="game-back" onBack={requestExit} label="Back to lobby" text="Lobby" />
+        <BackButton className="game-back" onBack={requestExit} label="Back to lobby" text="Lobby" disabled={leaving} />
         <RoomCodeDisplay roomKey={room.roomKey} onCopy={() => copyCode(room.roomKey)}
           copied={message.includes("copied")} />
       </div>

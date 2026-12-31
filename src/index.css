@@ -96,11 +96,13 @@ body {
   src: url(./assets/fonts/Inter.ttf);
 }
 
-/* Shared color tokens */
 :root {
   --color-border-dark: #2d190e;
 }
 
-
-
-
+.game-back:disabled,
+.lobby-back:disabled,
+.modal-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}

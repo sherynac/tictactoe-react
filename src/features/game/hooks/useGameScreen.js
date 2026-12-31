@@ -63,6 +63,7 @@ export default function useGameScreen({ room, onBack, isSpectator }) {
     winner,
     turnText,
     leaveGame,
+    leaving: actions.leaving,
     requestExit,
     resultTitle,
     rematch,

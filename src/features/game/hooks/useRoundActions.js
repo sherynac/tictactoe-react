@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { leaveRoom, requestRematch } from "../../room/api/roomApi";
 
 export default function useRoundActions(room) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [requested, setRequested] = useState(false);
-  useEffect(() => { setRequested(false); setMessage(""); }, [room.game?.gameId]);
+  const [leaving, setLeaving] = useState(false);
+  const leavingRef = useRef(false); // blocks repeat clicks immediately, before any re-render
+  useEffect(() => {
+    setRequested(false);
+    setMessage("");
+  }, [room.game?.gameId]);
   async function rematch(gameId, applyGame) {
     if (busy || !room.playerId) return;
     setBusy(true);
@@ -18,20 +23,28 @@ export default function useRoundActions(room) {
       } else {
         setRequested(true);
       }
-    } catch (err) { setMessage(err.message); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setMessage(err.message);
+    } finally {
+      setBusy(false);
+    }
   }
   async function closeRoom() {
     if (!room.playerId || room.role === "spectator") return true;
+    if (leavingRef.current) return false;
+    leavingRef.current = true;
+    setLeaving(true);
+    setMessage("");
     try {
       await leaveRoom(room.roomId, room.playerId);
       return true;
     } catch (err) {
       if (err.status === 409) return true;
       setMessage(err.message);
+      leavingRef.current = false; // allow a retry
+      setLeaving(false);
       return false;
     }
   }
-  return { busy, message, setMessage, requested, rematch, closeRoom };
+  return { busy, message, setMessage, requested, rematch, closeRoom, leaving };
 }
-
