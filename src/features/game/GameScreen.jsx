@@ -17,7 +17,6 @@ export default function GameScreen({
   const { game, message, notice, copyCode, confirmExit, setConfirmExit, confirmForfeit, winner, turnText,
     leaveGame, requestExit, resultTitle, rematch, rematchBusy, rematchRequested, score, actionMessage } = useGameScreen({ room, onBack, onGameComplete, isSpectator });
   const players = game.players;
-  const opponent = players[room.symbol === "X" ? 1 : 0]?.name ?? "opponent";
   const abandoned = game.result?.abandoned;
 
   const resultText = abandoned
@@ -30,8 +29,7 @@ export default function GameScreen({
 
   const modalActions = [
     ...(!isSpectator && !abandoned && !game.leftPlayer ? [{
-      label: rematchRequested ? `Waiting for ${opponent}…` : "Rematch",
-      onClick: rematch,
+      label: rematchRequested ? "Waiting…" : "Rematch",      onClick: rematch,
       primary: true,
       disabled: rematchBusy || rematchRequested,
     }] : []),

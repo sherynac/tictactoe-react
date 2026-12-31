@@ -930,6 +930,20 @@
 }
 .modal::backdrop { background: rgba(0, 0, 0, 0.5); }
 .modal { color: var(--color-primary); }
+
+/* Size the popup to its text */
+.modal {
+  width: fit-content;
+  min-width: min(18rem, calc(100vw - 2rem));
+  max-width: min(32rem, calc(100vw - 2rem));
+  container-type: normal;
+  overflow-wrap: break-word;
+}
+
+.modal--default .modal-title { white-space: normal; }
+.modal-actions { flex-wrap: wrap; }
+.modal-btn { flex: 1 1 auto; }
+
 .game-toast {
   position: fixed;
   inset: 1.5rem auto auto 50%;
@@ -959,7 +973,45 @@
 .game-toast--left,
 .game-toast--error { color: #bf3b2b; }
 
-@media (max-width: 48rem) {
+@media (max-width: 768px) {
   .game-toast { top: 4.5rem; }
 }
 
+/* Tall phones, e.g. iPhone 16 (393 x 852) */
+@media (max-width: 480px) and (min-height: 701px) {
+  .game {
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .game-scoreboard {
+    grid-template-columns: minmax(0, 420px);
+    gap: 12px;
+  }
+
+  .game-player {
+    min-height: 88px;
+  }
+
+  .game-draws {
+    min-height: 56px;
+  }
+
+  .game-player-name {
+    font-size: 18px;
+  }
+
+  .game-draws-title,
+  .game-turn {
+    font-size: 15px;
+  }
+
+  .game-pill {
+    font-size: 14px;
+  }
+
+  .game-board-wrap {
+    width: min(100%, 420px, calc((100dvh - 390px) * 1.12));
+    margin-top: 8px;
+  }
+}
